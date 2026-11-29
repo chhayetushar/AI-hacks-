@@ -172,6 +172,20 @@ export async function POST(request: Request) {
     const completedTitleSet = new Set(
       completedTasks.map((c) => c.title.toLowerCase())
     );
+    const preservedDoneTasks = activeRoadmap.tasks
+      .filter((t) => t.done)
+      .map((t) => ({
+        weekNumber: t.weekNumber,
+        orderIndex: t.orderIndex,
+        title: t.title,
+        description: t.description,
+        type: t.type,
+        skillId: t.skillId,
+        estimatedHours: t.estimatedHours,
+        resources: t.resources as Prisma.InputJsonValue,
+        doneAt: t.doneAt,
+        hoursSpent: t.hoursSpent,
+      }));
 
     await persistRoadmapFromSpec({
       userId: session.userId,
@@ -181,6 +195,7 @@ export async function POST(request: Request) {
       spec: repaired,
       changesExplanation: aiResult.data.changesExplanation,
       completedTitles: completedTitleSet,
+      preservedDoneTasks,
     });
 
     await prisma.profile.updateMany({

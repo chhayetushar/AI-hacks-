@@ -491,12 +491,14 @@ export function fallbackWeeklyInsight(params: {
       ? Math.round((params.tasksDoneThisWeek / params.tasksPlannedThisWeek) * 100)
       : 0;
 
+  const taskWord = params.tasksDoneThisWeek === 1 ? "task" : "tasks";
+
   return {
     headline:
       pct >= 75
-        ? `Strong week: ${params.tasksDoneThisWeek}/${params.tasksPlannedThisWeek} tasks completed`
-        : `Steady momentum: ${params.tasksDoneThisWeek} tasks logged`,
-    summary: `You completed ${params.tasksDoneThisWeek} of ${Math.max(1, params.tasksPlannedThisWeek)} planned tasks (${params.hoursLogged}h logged). Strongest current asset: ${params.strongestSkill}.`,
+        ? `Strong week: ${params.tasksDoneThisWeek}/${params.tasksPlannedThisWeek} ${taskWord} completed`
+        : `Steady momentum: ${params.tasksDoneThisWeek} ${taskWord} logged`,
+    summary: `You completed ${params.tasksDoneThisWeek} of ${Math.max(1, params.tasksPlannedThisWeek)} planned ${params.tasksPlannedThisWeek === 1 ? "task" : "tasks"} (${params.hoursLogged}h logged). Strongest current asset: ${params.strongestSkill}.`,
     focusNext: `Prioritize ${params.topGap} in your next study block.`,
   };
 }

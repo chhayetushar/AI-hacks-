@@ -414,8 +414,8 @@ async function main() {
     data: {
       userId: demoUser.id,
       roleId: aimlRoleId,
-      readiness: 48,
-      data: demoGapPayload as Prisma.InputJsonValue,
+      readiness: 47,
+      data: { ...demoGapPayload, readinessScore: 47 } as Prisma.InputJsonValue,
       createdAt: daysAgo(3),
     },
   });
@@ -553,17 +553,29 @@ async function main() {
     },
   ];
 
+  const phaseDefs = [
+    { name: "Python & Mathematics", weekStart: 1, weekEnd: 3, goal: "Solidify Python modularity, probability, linear algebra, and SQL." },
+    { name: "Data Analysis", weekStart: 4, weekEnd: 6, goal: "Master Pandas transformations, clean visualization, and EDA reporting." },
+    { name: "Machine Learning", weekStart: 7, weekEnd: 9, goal: "Build leakage-free scikit-learn pipelines and rigorous error evaluation." },
+    { name: "Practical Application", weekStart: 10, weekEnd: 12, goal: "Learn neural network foundations and ship a FastAPI + Docker capstone project." },
+  ];
+
   const roadmapJsonData = {
     title: "12-Week AI/ML Engineer Path",
     summary:
       "Structured 10 hrs/week plan building from your Intermediate Python & Git baseline into data analysis, scikit-learn mastery, evaluation rigor, and an end-to-end deployed ML capstone.",
     totalHours: 120,
-    phases: [
-      { name: "Python & Mathematics", weekStart: 1, weekEnd: 3, goal: "Solidify Python modularity, probability, linear algebra, and SQL." },
-      { name: "Data Analysis", weekStart: 4, weekEnd: 6, goal: "Master Pandas transformations, clean visualization, and EDA reporting." },
-      { name: "Machine Learning", weekStart: 7, weekEnd: 9, goal: "Build leakage-free scikit-learn pipelines and rigorous error evaluation." },
-      { name: "Practical Application", weekStart: 10, weekEnd: 12, goal: "Learn neural network foundations and ship a FastAPI + Docker capstone project." },
-    ],
+    phases: phaseDefs.map((p) => ({
+      ...p,
+      weeks: roadmapWeeks
+        .filter((w) => w.weekNumber >= p.weekStart && w.weekNumber <= p.weekEnd)
+        .map((w) => ({
+          weekNumber: w.weekNumber,
+          focus: w.focus,
+          hoursBudget: 10,
+          milestone: w.milestone,
+        })),
+    })),
   };
 
   const roadmap = await prisma.roadmap.create({

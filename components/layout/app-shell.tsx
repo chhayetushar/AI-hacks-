@@ -222,9 +222,9 @@ export function AppShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-              <Sparkles className="h-5 w-5 text-[var(--primary)]" />
-              <span className="font-bold">PathFinder AI</span>
+            <Link href="/dashboard" className="flex shrink-0 items-center gap-2 whitespace-nowrap lg:hidden">
+              <Sparkles className="h-5 w-5 shrink-0 text-[var(--primary)]" />
+              <span className="font-bold whitespace-nowrap">PathFinder AI</span>
             </Link>
             <div className="hidden items-center gap-2 lg:flex">
               {user.isDemo && (
@@ -234,7 +234,7 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             <Button
               type="button"
@@ -248,10 +248,10 @@ export function AppShell({
             </Button>
             <Link
               href="/profile"
-              className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--muted)]/50 px-3 py-1.5 text-xs font-medium hover:bg-[var(--muted)]"
+              className="flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)]/50 px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--muted)] sm:gap-2 sm:px-3"
             >
-              <UserCircle className="h-4 w-4 text-[var(--primary)]" />
-              <span className="max-w-[110px] truncate">{user.name}</span>
+              <UserCircle className="h-4 w-4 shrink-0 text-[var(--primary)]" />
+              <span className="max-w-[74px] truncate sm:max-w-[120px]">{user.name}</span>
             </Link>
           </div>
         </header>

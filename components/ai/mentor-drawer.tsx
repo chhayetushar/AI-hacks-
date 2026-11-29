@@ -226,7 +226,9 @@ export function MentorDrawer({
                 )}
               >
                 <div className="whitespace-pre-wrap">
-                  {msg.content || (
+                  {msg.content ? (
+                    renderInlineMarkdown(msg.content)
+                  ) : (
                     <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       Thinking with your profile…
@@ -304,6 +306,16 @@ export function MentorDrawer({
       </aside>
     </div>
   );
+}
+
+function renderInlineMarkdown(text: string): React.ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
 }
 
 function extractInAppLinks(text: string): { label: string; href: string }[] {

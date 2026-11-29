@@ -584,8 +584,8 @@ export default function RoadmapPage() {
                 const allWeekDone =
                   activeWeekTasks.length > 0 && doneCount === activeWeekTasks.length;
                 const weekMeta = phases
-                  .flatMap((p) => p.weeks)
-                  .find((w) => w.weekNumber === weekNum);
+                  .flatMap((p) => p.weeks ?? [])
+                  .find((w) => w?.weekNumber === weekNum);
                 const plannedHours = weekTasks.reduce(
                   (sum, t) => sum + (t.skipped ? 0 : t.estimatedHours),
                   0

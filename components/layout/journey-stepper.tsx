@@ -45,7 +45,7 @@ export function JourneyStepper({ journey }: { journey: JourneyStatus }) {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
         <nav
           aria-label="Career journey progress"
-          className="flex items-center gap-1 overflow-x-auto py-0.5"
+          className="flex items-center gap-1 overflow-x-auto py-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {STEPS.map((step, idx) => {
             const done = completionMap[step.key];
