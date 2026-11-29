@@ -54,7 +54,7 @@ export function DemoButton({ className }: { className?: string }) {
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" />
       ) : (
-        <Play className="h-4 w-4 text-[var(--secondary)]" />
+        <Play className="h-4 w-4 text-[var(--primary)]" />
       )}
       <span>Try demo student</span>
     </Button>

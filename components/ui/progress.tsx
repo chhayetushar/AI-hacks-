@@ -21,13 +21,13 @@ export function Progress({
       aria-valuemax={100}
       aria-label={label ?? "Progress"}
       className={cn(
-        "relative h-2.5 w-full overflow-hidden rounded-full bg-[var(--muted)]",
+        "relative h-2 w-full overflow-hidden rounded-full bg-[var(--muted)]",
         className
       )}
     >
       <div
         className={cn(
-          "h-full rounded-full bg-[var(--primary)] transition-all duration-300",
+          "h-full rounded-full bg-[var(--primary)]",
           indicatorClassName
         )}
         style={{ width: `${safe}%` }}
@@ -40,7 +40,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-xl bg-[var(--muted)]",
+        "rounded-xl border border-[var(--border)] bg-[var(--muted)]",
         className
       )}
     />

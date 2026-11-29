@@ -12,7 +12,7 @@ import {
   Loader2,
   ClipboardCheck,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress, Skeleton } from "@/components/ui/progress";
@@ -99,7 +99,7 @@ export default function RoleDetailPage() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-72 w-full" />
       </div>
@@ -109,10 +109,10 @@ export default function RoleDetailPage() {
   if (!role) {
     return (
       <Card>
-        <CardContent className="py-12 text-center">
+        <CardContent className="py-12 text-center space-y-4">
           <p className="text-sm text-[var(--muted-foreground)]">Role not found.</p>
-          <Link href="/careers" className="mt-4 inline-block">
-            <Button variant="outline">Back to Careers</Button>
+          <Link href="/careers" className={buttonVariants({ variant: "outline" })}>
+            Back to Careers
           </Link>
         </CardContent>
       </Card>
@@ -163,11 +163,11 @@ export default function RoleDetailPage() {
               Demand: {role.demandOutlook} (indicative)
             </Badge>
           </div>
-          <CardTitle className="mt-2 text-2xl">{role.name}</CardTitle>
-          <CardDescription className="text-base">{role.description}</CardDescription>
+          <CardTitle className="mt-2">{role.name}</CardTitle>
+          <CardDescription>{role.description}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/40 p-4">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <Briefcase className="h-4 w-4 text-[var(--primary)]" />
               Day in the Life
@@ -189,7 +189,7 @@ export default function RoleDetailPage() {
             </div>
             <div>
               <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-                <Wrench className="h-4 w-4 text-[var(--secondary)]" />
+                <Wrench className="h-4 w-4 text-[var(--primary)]" />
                 Typical Tools
               </h3>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -216,9 +216,9 @@ export default function RoleDetailPage() {
           {role.roleSkills.map((rs) => (
             <div
               key={rs.skill.id}
-              className="rounded-xl border border-[var(--border)] p-3.5"
+              className="rounded-xl border border-[var(--border)] p-4"
             >
-              <div className="mb-1.5 flex items-center justify-between text-sm">
+              <div className="mb-2 flex items-center justify-between text-sm">
                 <span className="font-medium">{rs.skill.name}</span>
                 <span className="text-xs font-semibold text-[var(--primary)]">
                   Target {rs.requiredLevel}/100
@@ -262,23 +262,11 @@ export default function RoleDetailPage() {
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-[var(--border)] p-4">
-              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <p className="text-xs font-semibold text-[var(--primary)]">
                 Shared Skills ({sharedSkills.length})
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {sharedSkills.map((s) => (
-                  <Badge key={s} variant="success">
-                    {s}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-xl border border-[var(--border)] p-4">
-              <p className="text-xs font-semibold text-[var(--primary)]">
-                Unique to {role.name} ({uniqueToCurrent.length})
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {uniqueToCurrent.map((s) => (
                   <Badge key={s} variant="default">
                     {s}
                   </Badge>
@@ -286,7 +274,19 @@ export default function RoleDetailPage() {
               </div>
             </div>
             <div className="rounded-xl border border-[var(--border)] p-4">
-              <p className="text-xs font-semibold text-[var(--secondary)]">
+              <p className="text-xs font-semibold text-[var(--foreground)]">
+                Unique to {role.name} ({uniqueToCurrent.length})
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {uniqueToCurrent.map((s) => (
+                  <Badge key={s} variant="outline">
+                    {s}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[var(--border)] p-4">
+              <p className="text-xs font-semibold text-[var(--muted-foreground)]">
                 Unique to {compareRole.name} ({uniqueToCompare.length})
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -305,7 +305,7 @@ export default function RoleDetailPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FolderKanban className="h-5 w-5 text-[var(--secondary)]" />
+            <FolderKanban className="h-5 w-5 text-[var(--primary)]" />
             Portfolio Projects for {role.name}
           </CardTitle>
         </CardHeader>
@@ -323,7 +323,7 @@ export default function RoleDetailPage() {
                   ~{p.hours}h
                 </span>
               </div>
-              <h4 className="mt-2 font-semibold">{p.title}</h4>
+              <h4 className="mt-2 text-sm font-semibold">{p.title}</h4>
               <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                 {p.portfolioValue}
               </p>

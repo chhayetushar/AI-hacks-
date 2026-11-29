@@ -194,7 +194,7 @@ export default function OpportunitiesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-xl font-semibold tracking-tight">
             Prepare for Opportunities
           </h1>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
@@ -217,7 +217,7 @@ export default function OpportunitiesPage() {
           {/* Question Bank */}
           <Card className="lg:col-span-2">
             <CardHeader className="space-y-3">
-              <CardTitle className="text-base">Question Bank</CardTitle>
+              <CardTitle>Question Bank</CardTitle>
               <div className="flex flex-col gap-2">
                 <Select
                   value={roleId}
@@ -232,23 +232,21 @@ export default function OpportunitiesPage() {
                 </Select>
                 <div className="flex flex-wrap gap-1.5">
                   {["all", "technical", "behavioral", "hr"].map((cat) => (
-                    <button
+                    <Button
                       key={cat}
                       type="button"
+                      size="sm"
+                      variant={categoryFilter === cat ? "default" : "outline"}
                       onClick={() => filterQuestions(roleId, cat)}
-                      className={`rounded-full border px-2.5 py-1 text-xs font-medium capitalize cursor-pointer ${
-                        categoryFilter === cat
-                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                          : "border-[var(--border)] hover:bg-[var(--muted)]"
-                      }`}
+                      className="rounded-full capitalize"
                     >
                       {cat}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="max-h-[460px] space-y-2 overflow-y-auto">
+            <CardContent className="max-h-96 space-y-2.5 overflow-y-auto">
               {questions.map((q) => {
                 const selected = activeQuestion?.id === q.id;
                 return (
@@ -259,10 +257,10 @@ export default function OpportunitiesPage() {
                       setActiveQuestion(q);
                       setLatestEval(null);
                     }}
-                    className={`w-full rounded-xl border p-3 text-left text-xs transition-colors cursor-pointer ${
+                    className={`w-full rounded-xl border p-3.5 text-left text-xs cursor-pointer ${
                       selected
-                        ? "border-[var(--primary)] bg-[var(--accent)]/60"
-                        : "border-[var(--border)] hover:bg-[var(--muted)]/50"
+                        ? "border-[var(--primary)] bg-[var(--accent)]"
+                        : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
                     }`}
                   >
                     <Badge variant="outline" className="mb-1.5 capitalize">
@@ -276,13 +274,13 @@ export default function OpportunitiesPage() {
           </Card>
 
           {/* Mock Interview Mode + History */}
-          <div className="space-y-5 lg:col-span-3">
+          <div className="space-y-6 lg:col-span-3">
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Mic className="h-5 w-5 text-[var(--primary)]" />
-                    <CardTitle className="text-lg">AI Mock Interview</CardTitle>
+                    <CardTitle>AI Mock Interview</CardTitle>
                   </div>
                   <OfflineModeBadge show={evalSource === "fallback" && Boolean(latestEval)} />
                 </div>
@@ -292,7 +290,7 @@ export default function OpportunitiesPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {activeQuestion && (
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/40 p-4">
+                  <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4">
                     <Badge className="capitalize">{activeQuestion.category}</Badge>
                     <p className="mt-2 text-sm font-semibold">
                       {activeQuestion.question}
@@ -305,7 +303,7 @@ export default function OpportunitiesPage() {
                     value={answer}
                     onChange={(e) => setAnswer(e.target.value)}
                     placeholder="Structure your answer clearly: core concept -> tradeoffs / steps -> a concrete example from your project..."
-                    className="min-h-[128px]"
+                    className="min-h-32"
                   />
                   <div className="flex justify-end">
                     <Button
@@ -323,18 +321,18 @@ export default function OpportunitiesPage() {
                 </form>
 
                 {latestEval && (
-                  <div className="space-y-3 rounded-2xl border border-[var(--primary)]/25 bg-[var(--accent)]/25 p-4 text-xs">
+                  <div className="space-y-3 rounded-xl border border-[var(--primary)] bg-[var(--accent)] p-4 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold">Feedback Summary</span>
+                      <span className="text-sm font-semibold">Feedback Summary</span>
                       <Badge
                         variant={latestEval.score >= 7 ? "success" : "warning"}
-                        className="text-sm px-3 py-0.5"
+                        className="px-3 py-0.5"
                       >
                         Score: {latestEval.score} / 10
                       </Badge>
                     </div>
                     <div>
-                      <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                      <p className="font-semibold text-[var(--primary)]">
                         Strengths
                       </p>
                       <ul className="mt-1 space-y-0.5">
@@ -344,7 +342,7 @@ export default function OpportunitiesPage() {
                       </ul>
                     </div>
                     <div>
-                      <p className="font-semibold text-amber-700 dark:text-amber-300">
+                      <p className="font-semibold text-[var(--foreground)]">
                         How to strengthen
                       </p>
                       <ul className="mt-1 space-y-0.5">
@@ -353,7 +351,7 @@ export default function OpportunitiesPage() {
                         ))}
                       </ul>
                     </div>
-                    <div className="rounded-lg bg-[var(--card)] p-2.5">
+                    <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
                       <p className="font-semibold">Model Answer Outline</p>
                       <p className="mt-0.5 text-[var(--muted-foreground)]">
                         {latestEval.modelAnswerOutline}
@@ -367,7 +365,7 @@ export default function OpportunitiesPage() {
             {attempts.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Mock Score History</CardTitle>
+                  <CardTitle>Mock Score History</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {attempts.slice(0, 5).map((a) => (
@@ -414,7 +412,7 @@ export default function OpportunitiesPage() {
                     className="flex items-center gap-2.5 rounded-xl border border-[var(--border)] p-3 text-sm"
                   >
                     {item.done ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--primary)]" />
                     ) : (
                       <Circle className="h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
                     )}
@@ -482,8 +480,8 @@ export default function OpportunitiesPage() {
         loadingGuidance || !guidanceData ? (
           <Skeleton className="h-64 w-full" />
         ) : (
-          <div className="space-y-5">
-            <Card className="border-[var(--primary)]/25 bg-[var(--accent)]/30">
+          <div className="space-y-6">
+            <Card className="border-[var(--primary)]">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="flex items-center gap-2">
@@ -508,7 +506,7 @@ export default function OpportunitiesPage() {
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <p>{guidanceData.guidance.readinessVerdict.summary}</p>
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 text-xs">
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4 text-xs">
                   <p className="font-semibold">Remaining Steps Before Heavy Applying</p>
                   <ul className="mt-1.5 space-y-1 text-[var(--muted-foreground)]">
                     {guidanceData.guidance.readinessVerdict.remainingSteps.map((s) => (
@@ -519,10 +517,10 @@ export default function OpportunitiesPage() {
               </CardContent>
             </Card>
 
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-3">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Target Entry Titles</CardTitle>
+                  <CardTitle>Target Entry Titles</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-2">
                   {guidanceData.guidance.entryTitles.map((t) => (
@@ -535,16 +533,16 @@ export default function OpportunitiesPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-1.5 text-base">
-                    <Award className="h-4 w-4 text-amber-500" />
+                  <CardTitle className="flex items-center gap-2">
+                    <Award className="h-5 w-5 text-[var(--primary)]" />
                     Worth-It Certifications
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2.5 text-xs">
+                <CardContent className="space-y-3 text-xs">
                   {guidanceData.guidance.recommendedCertifications.map((c) => (
-                    <div key={c.name} className="rounded-xl border border-[var(--border)] p-3">
+                    <div key={c.name} className="rounded-xl border border-[var(--border)] p-3.5">
                       <p className="font-semibold">{c.name}</p>
-                      <p className="text-[11px] text-[var(--primary)]">{c.provider}</p>
+                      <p className="text-xs text-[var(--primary)]">{c.provider}</p>
                       <p className="mt-1 text-[var(--muted-foreground)]">
                         {c.worthItReason}
                       </p>
@@ -555,8 +553,8 @@ export default function OpportunitiesPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-1.5 text-base">
-                    <Users className="h-4 w-4 text-[var(--secondary)]" />
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-[var(--primary)]" />
                     Communities & Growth
                   </CardTitle>
                 </CardHeader>

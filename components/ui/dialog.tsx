@@ -26,19 +26,19 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-xl"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-[var(--muted-foreground)] hover:bg-[var(--muted)] cursor-pointer"
           aria-label="Close modal"
         >
           <X className="h-4 w-4" />
@@ -78,15 +78,15 @@ export function Tabs({
             aria-selected={active}
             onClick={() => onValueChange(opt.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all cursor-pointer",
+              "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium cursor-pointer",
               active
-                ? "bg-[var(--card)] text-[var(--foreground)] shadow-xs"
-                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                ? "bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]"
+                : "border border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
             )}
           >
             <span>{opt.label}</span>
             {opt.badge !== undefined && (
-              <span className="rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--accent-foreground)]">
+              <span className="rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-xs font-medium text-[var(--accent-foreground)]">
                 {opt.badge}
               </span>
             )}

@@ -4,14 +4,13 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus, RefreshCw, Save, X, AlertTriangle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/progress";
 import { useToast } from "@/components/ui/toast";
 import { DEGREE_OPTIONS, INTEREST_OPTIONS } from "@/lib/validators/profile";
-import { cn } from "@/lib/utils";
 
 interface SkillOption {
   id: string;
@@ -147,7 +146,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4">
+      <div className="mx-auto max-w-4xl space-y-6">
         <Skeleton className="h-12 w-64" />
         <Skeleton className="h-96 w-full" />
       </div>
@@ -160,43 +159,50 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Student Profile</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Student Profile</h1>
           <p className="text-sm text-[var(--muted-foreground)]">
             {email} — Keep your background, skills, and weekly hours up to date.
           </p>
         </div>
-        <Link href="/onboarding">
-          <Button variant="outline" size="sm">
-            Open step-by-step wizard
-          </Button>
+        <Link
+          href="/onboarding"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          Open step-by-step wizard
         </Link>
       </div>
 
       {isStale && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-            <div>
-              <p className="text-sm font-semibold">
-                Your recommendations may be outdated
-              </p>
-              <p className="text-xs text-[var(--muted-foreground)]">
-                You recently updated your profile or skills. Refresh career fits, gap analysis, or adapt your roadmap.
-              </p>
+        <Card className="border-[var(--primary)]/40 bg-[var(--accent)]">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]" />
+              <div>
+                <p className="text-sm font-semibold">
+                  Your recommendations may be outdated
+                </p>
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  You recently updated your profile or skills. Refresh career fits, gap analysis, or adapt your roadmap.
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/careers">
-              <Button size="sm" variant="outline">
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/careers"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Refresh Careers
-              </Button>
-            </Link>
-            <Link href="/gaps">
-              <Button size="sm">Refresh Gaps</Button>
-            </Link>
-          </div>
-        </div>
+              </Link>
+              <Link
+                href="/gaps"
+                className={buttonVariants({ variant: "default", size: "sm" })}
+              >
+                Refresh Gaps
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       <form onSubmit={handleSave} className="space-y-6">
@@ -207,11 +213,11 @@ export default function ProfilePage() {
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium">Name</label>
+              <label className="mb-1.5 block text-xs font-medium">Name</label>
               <Input value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Degree</label>
+              <label className="mb-1.5 block text-xs font-medium">Degree</label>
               <Select value={degree} onChange={(e) => setDegree(e.target.value)}>
                 {DEGREE_OPTIONS.map((d) => (
                   <option key={d} value={d}>{d}</option>
@@ -219,19 +225,19 @@ export default function ProfilePage() {
               </Select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Branch / Major</label>
+              <label className="mb-1.5 block text-xs font-medium">Branch / Major</label>
               <Input value={branch} onChange={(e) => setBranch(e.target.value)} required />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Year</label>
+              <label className="mb-1.5 block text-xs font-medium">Year</label>
               <Input value={year} onChange={(e) => setYear(e.target.value)} required />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">College</label>
+              <label className="mb-1.5 block text-xs font-medium">College</label>
               <Input value={college} onChange={(e) => setCollege(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Target Role</label>
+              <label className="mb-1.5 block text-xs font-medium">Target Role</label>
               <Select
                 value={goalType === "unsure" ? "__unsure__" : targetRoleId}
                 onChange={(e) => {
@@ -251,7 +257,7 @@ export default function ProfilePage() {
               </Select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">
+              <label className="mb-1.5 block text-xs font-medium">
                 Hours / Week ({hoursPerWeek}h)
               </label>
               <input
@@ -264,7 +270,7 @@ export default function ProfilePage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Timeline (Weeks)</label>
+              <label className="mb-1.5 block text-xs font-medium">Timeline (Weeks)</label>
               <Input
                 type="number"
                 min={2}
@@ -285,19 +291,16 @@ export default function ProfilePage() {
               {INTEREST_OPTIONS.map((item) => {
                 const active = interests.includes(item);
                 return (
-                  <button
+                  <Button
                     key={item}
                     type="button"
+                    size="sm"
+                    variant={active ? "default" : "outline"}
                     onClick={() => toggleInterest(item)}
-                    className={cn(
-                      "rounded-full border px-3 py-1 text-xs font-medium cursor-pointer",
-                      active
-                        ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                        : "border-[var(--border)] hover:bg-[var(--muted)]"
-                    )}
+                    className="rounded-full"
                   >
                     {item}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -316,9 +319,11 @@ export default function ProfilePage() {
                   </div>
                   <div className="flex items-center gap-1">
                     {[0, 1, 2, 3].map((lvl) => (
-                      <button
+                      <Button
                         key={lvl}
                         type="button"
+                        size="sm"
+                        variant={sk.selfLevel === lvl ? "default" : "secondary"}
                         onClick={() =>
                           setSkills((prev) =>
                             prev.map((x) =>
@@ -326,26 +331,21 @@ export default function ProfilePage() {
                             )
                           )
                         }
-                        className={cn(
-                          "rounded-md px-2 py-1 text-xs cursor-pointer",
-                          sk.selfLevel === lvl
-                            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                            : "bg-[var(--muted)] text-[var(--muted-foreground)]"
-                        )}
                       >
                         {LEVEL_LABELS[lvl]}
-                      </button>
+                      </Button>
                     ))}
-                    <button
+                    <Button
                       type="button"
+                      size="icon"
+                      variant="ghost"
                       onClick={() =>
                         setSkills((prev) => prev.filter((x) => x.name !== sk.name))
                       }
-                      className="ml-1 rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
                       aria-label={`Remove ${sk.name}`}
                     >
                       <X className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}

@@ -56,10 +56,10 @@ function LoginFormInner() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
           <Link href="/" className="inline-flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary)] text-white shadow-xs">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">
               <Sparkles className="h-5 w-5" />
             </div>
-            <span className="text-xl font-bold">PathFinder AI</span>
+            <span className="text-xl font-semibold">PathFinder AI</span>
           </Link>
         </div>
 
@@ -81,9 +81,9 @@ function LoginFormInner() {
               <div className="flex-grow border-t border-[var(--border)]" />
             </div>
 
-            <form onSubmit={onSubmit} className="space-y-3.5">
+            <form onSubmit={onSubmit} className="space-y-4">
               <div>
-                <label htmlFor="email" className="mb-1 block text-xs font-medium">
+                <label htmlFor="email" className="mb-1.5 block text-xs font-medium">
                   Email
                 </label>
                 <Input
@@ -98,7 +98,7 @@ function LoginFormInner() {
               </div>
 
               <div>
-                <label htmlFor="password" className="mb-1 block text-xs font-medium">
+                <label htmlFor="password" className="mb-1.5 block text-xs font-medium">
                   Password
                 </label>
                 <Input
@@ -113,7 +113,10 @@ function LoginFormInner() {
               </div>
 
               {error && (
-                <p role="alert" className="rounded-lg bg-red-500/10 p-2.5 text-xs text-red-600 dark:text-red-400">
+                <p
+                  role="alert"
+                  className="rounded-lg border border-[var(--foreground)]/30 bg-[var(--muted)] p-3 text-xs text-[var(--foreground)]"
+                >
                   {error}
                 </p>
               )}

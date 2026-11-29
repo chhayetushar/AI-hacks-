@@ -41,7 +41,7 @@ export function JourneyStepper({ journey }: { journey: JourneyStatus }) {
     STEPS.find((s) => !completionMap[s.key]) ?? STEPS[STEPS.length - 1];
 
   return (
-    <div className="no-print border-b border-[var(--border)] bg-[var(--card)]/80 px-4 py-2.5 backdrop-blur-xs lg:px-6">
+    <div className="no-print border-b border-[var(--border)] bg-[var(--card)] px-4 py-2.5 lg:px-6">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
         <nav
           aria-label="Career journey progress"
@@ -57,20 +57,20 @@ export function JourneyStepper({ journey }: { journey: JourneyStatus }) {
                 <Link
                   href={step.href}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
                     active
-                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                       : done
-                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                        ? "border-[var(--border)] bg-[var(--muted)] text-[var(--foreground)] hover:bg-[var(--accent)]"
                         : isNext
-                          ? "border border-[var(--primary)]/40 bg-[var(--accent)] text-[var(--accent-foreground)]"
-                          : "text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+                          ? "border-[var(--primary)]/40 bg-[var(--accent)] text-[var(--accent-foreground)]"
+                          : "border-transparent text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
                   )}
                 >
                   {done && !active ? (
-                    <Check className="h-3 w-3" />
+                    <Check className="h-3 w-3 text-[var(--primary)]" />
                   ) : (
-                    <span className="text-[10px] opacity-75">{idx + 1}</span>
+                    <span className="text-xs opacity-75">{idx + 1}</span>
                   )}
                   <span>{step.label}</span>
                 </Link>

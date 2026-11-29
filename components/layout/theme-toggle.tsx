@@ -17,9 +17,9 @@ export function ThemeToggle() {
       title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
     >
       {theme === "dark" ? (
-        <Sun className="h-4 w-4 text-amber-400" />
+        <Sun className="h-4 w-4 text-[var(--foreground)]" />
       ) : (
-        <Moon className="h-4 w-4 text-slate-600" />
+        <Moon className="h-4 w-4 text-[var(--muted-foreground)]" />
       )}
     </Button>
   );

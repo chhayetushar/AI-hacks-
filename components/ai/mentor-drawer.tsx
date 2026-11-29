@@ -68,7 +68,7 @@ export function MentorDrawer({
   }, [open]);
 
   React.useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    endRef.current?.scrollIntoView({ behavior: "auto" });
   }, [messages, loading]);
 
   async function sendPrompt(text: string) {
@@ -160,18 +160,18 @@ export function MentorDrawer({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
+      className="no-print fixed inset-0 z-50 flex justify-end bg-black/40"
       onClick={onClose}
     >
       <aside
         aria-label="AI Career Mentor"
-        className="flex h-full w-full max-w-md flex-col border-l border-[var(--border)] bg-[var(--card)] shadow-2xl"
+        className="flex h-full w-full max-w-md flex-col border-l border-[var(--border)] bg-[var(--card)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)]/10 text-[var(--primary)]">
-              <Sparkles className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--primary)]">
+              <Sparkles className="h-4 w-4" />
             </div>
             <div>
               <h2 className="text-sm font-semibold">PathFinder Mentor</h2>
@@ -180,20 +180,21 @@ export function MentorDrawer({
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
             aria-label="Close mentor drawer"
           >
-            <X className="h-5 w-5" />
-          </button>
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
           {messages.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--muted)]/40 p-4 text-center">
-              <Bot className="mx-auto h-7 w-7 text-[var(--primary)]" />
+            <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--muted)] p-5 text-center">
+              <Bot className="mx-auto h-6 w-6 text-[var(--primary)]" />
               <p className="mt-2 text-sm font-medium">
                 Ask anything about your career path
               </p>
@@ -213,16 +214,16 @@ export function MentorDrawer({
               )}
             >
               {msg.role === "assistant" && (
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--primary)]/10 text-[var(--primary)]">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--primary)]">
                   <Bot className="h-4 w-4" />
                 </div>
               )}
               <div
                 className={cn(
-                  "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+                  "max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed",
                   msg.role === "user"
                     ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                    : "border border-[var(--border)] bg-[var(--muted)]/60 text-[var(--foreground)]"
+                    : "border border-[var(--border)] bg-[var(--muted)] text-[var(--foreground)]"
                 )}
               >
                 <div className="whitespace-pre-wrap">
@@ -236,13 +237,13 @@ export function MentorDrawer({
                   )}
                 </div>
                 {msg.links && msg.links.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--border)]/60 pt-2">
+                  <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-2">
                     {msg.links.map((l) => (
                       <Link
                         key={l.href}
                         href={l.href}
                         onClick={onClose}
-                        className="inline-flex items-center gap-1 rounded-full bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] hover:underline"
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] hover:underline"
                       >
                         <span>{l.label}</span>
                         <ArrowUpRight className="h-3 w-3" />
@@ -269,7 +270,7 @@ export function MentorDrawer({
                 type="button"
                 disabled={loading}
                 onClick={() => sendPrompt(qp)}
-                className="rounded-full border border-[var(--border)] bg-[var(--muted)]/60 px-2.5 py-1 text-xs text-[var(--foreground)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)] transition-colors cursor-pointer disabled:opacity-50"
+                className="rounded-full border border-[var(--border)] bg-[var(--muted)] px-2.5 py-1 text-xs text-[var(--foreground)] hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)] cursor-pointer disabled:opacity-50"
               >
                 {qp}
               </button>

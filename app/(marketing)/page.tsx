@@ -13,6 +13,10 @@ import {
 } from "lucide-react";
 import { DemoButton } from "@/components/auth/demo-button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 const HOW_IT_WORKS = [
   {
@@ -68,26 +72,26 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       {/* Navbar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/85 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)] text-white shadow-xs">
-              <Sparkles className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">
+              <Sparkles className="h-4 w-4" />
             </div>
-            <span className="text-lg font-bold tracking-tight">PathFinder AI</span>
+            <span className="text-sm font-semibold tracking-tight">PathFinder AI</span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
             <Link
               href="/login"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)]"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               Sign in
             </Link>
             <Link
               href="/signup"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-foreground)] shadow-sm hover:opacity-90"
+              className={buttonVariants({ variant: "default", size: "sm" })}
             >
               <span>Get started</span>
               <ArrowRight className="h-4 w-4" />
@@ -97,46 +101,47 @@ export default function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-[var(--border)] bg-gradient-to-b from-[var(--accent)]/60 via-[var(--background)] to-[var(--background)] px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-5xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/25 bg-[var(--card)] px-3.5 py-1 text-xs font-semibold text-[var(--primary)] shadow-xs">
+      <section className="border-b border-[var(--border)] bg-[var(--card)] px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-4xl text-center">
+          <Badge variant="default">
             <Sparkles className="h-3.5 w-3.5" />
             Built for Students & Fresh Graduates
-          </span>
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight sm:text-6xl">
+          </Badge>
+          <h1 className="mt-5 text-xl font-semibold tracking-tight">
             From career confusion to a{" "}
-            <span className="bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] bg-clip-text text-transparent">
-              structured journey
-            </span>
+            <span className="text-[var(--primary)]">structured journey</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[var(--muted-foreground)]">
             Understand where you stand today, pick the right tech role with
             explainable AI matching, close your real skill gaps, and follow an
             adaptive weekly roadmap built around your actual schedule.
           </p>
 
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/signup"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-6 text-base font-semibold text-[var(--primary-foreground)] shadow-md hover:opacity-90 sm:w-auto"
+              className={cn(
+                buttonVariants({ variant: "default", size: "lg" }),
+                "w-full sm:w-auto"
+              )}
             >
               <span>Get started free</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <DemoButton className="h-12 w-full rounded-xl px-6 text-base sm:w-auto" />
+            <DemoButton className="h-11 w-full sm:w-auto" />
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[var(--muted-foreground)]">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              12+ curated tech roles & 85+ skills
+              <CheckCircle2 className="h-4 w-4 text-[var(--primary)]" />
+              13 curated tech roles & 91 skills
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--primary)]" />
               Time-budgeted weekly plans
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--primary)]" />
               Works even offline without an API key
             </span>
           </div>
@@ -146,7 +151,7 @@ export default function LandingPage() {
       {/* How it works */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="text-center">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="text-xl font-semibold tracking-tight">
             How PathFinder AI works
           </h2>
           <p className="mt-2 text-sm text-[var(--muted-foreground)]">
@@ -154,53 +159,51 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {HOW_IT_WORKS.map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.step}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-xs transition-all hover:border-[var(--primary)]/40"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--primary)]">
-                    <Icon className="h-5 w-5" />
+              <Card key={item.step}>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--primary)]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="text-xs font-semibold text-[var(--muted-foreground)]">
+                      STEP {item.step}
+                    </span>
                   </div>
-                  <span className="font-mono text-xs font-bold text-[var(--muted-foreground)]">
-                    STEP {item.step}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-base font-semibold">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
-                  {item.desc}
-                </p>
-              </div>
+                  <h3 className="mt-4 text-sm font-semibold">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
+                    {item.desc}
+                  </p>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
       </section>
 
       {/* Feature Highlights */}
-      <section className="border-t border-[var(--border)] bg-[var(--muted)]/40 px-4 py-16 sm:px-6">
+      <section className="border-t border-[var(--border)] bg-[var(--muted)] px-4 py-16 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-6 md:grid-cols-2">
             {HIGHLIGHTS.map((h) => {
               const Icon = h.icon;
               return (
-                <div
-                  key={h.title}
-                  className="flex gap-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-xs"
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--secondary)]/15 text-[var(--secondary)]">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold">{h.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-foreground)]">
-                      {h.desc}
-                    </p>
-                  </div>
-                </div>
+                <Card key={h.title}>
+                  <CardContent className="flex gap-4 p-6">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--primary)]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold">{h.title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-foreground)]">
+                        {h.desc}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
               );
             })}
           </div>

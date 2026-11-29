@@ -21,13 +21,6 @@ export function ScoreRing({
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (safe / 100) * circumference;
 
-  const strokeColor =
-    safe >= 75
-      ? "stroke-emerald-500"
-      : safe >= 50
-        ? "stroke-[var(--primary)]"
-        : "stroke-amber-500";
-
   return (
     <div
       className={cn("relative inline-flex flex-col items-center justify-center", className)}
@@ -52,10 +45,10 @@ export function ScoreRing({
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           strokeLinecap="round"
-          className={cn("transition-all duration-500", strokeColor)}
+          className="stroke-[var(--primary)]"
         />
       </svg>
-      <span className="absolute text-sm font-bold text-[var(--foreground)]">
+      <span className="absolute text-sm font-semibold text-[var(--foreground)]">
         {safe}%
       </span>
     </div>

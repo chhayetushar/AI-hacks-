@@ -19,9 +19,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
+import { Progress, Skeleton } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/progress";
 import { useToast } from "@/components/ui/toast";
 import { DEGREE_OPTIONS, INTEREST_OPTIONS } from "@/lib/validators/profile";
 import { cn } from "@/lib/utils";
@@ -65,29 +64,24 @@ export default function OnboardingPage() {
   const [skillsCatalog, setSkillsCatalog] = React.useState<SkillOption[]>([]);
   const [rolesCatalog, setRolesCatalog] = React.useState<RoleOption[]>([]);
 
-  // Step 1
   const [degree, setDegree] = React.useState("B.Tech");
   const [branch, setBranch] = React.useState("");
   const [year, setYear] = React.useState("2nd Year");
   const [college, setCollege] = React.useState("");
   const [graduationYear, setGraduationYear] = React.useState("2028");
 
-  // Step 2
   const [interests, setInterests] = React.useState<string[]>([]);
   const [customInterest, setCustomInterest] = React.useState("");
 
-  // Step 3
   const [skillQuery, setSkillQuery] = React.useState("");
   const [customSkillName, setCustomSkillName] = React.useState("");
   const [ratedSkills, setRatedSkills] = React.useState<
     { skillId?: string; name: string; selfLevel: number }[]
   >([]);
 
-  // Step 4
   const [goalType, setGoalType] = React.useState<"known" | "unsure">("unsure");
   const [targetRoleId, setTargetRoleId] = React.useState<string>("");
 
-  // Step 5
   const [hoursPerWeek, setHoursPerWeek] = React.useState(10);
   const [timelineWeeks, setTimelineWeeks] = React.useState(12);
   const [learningStyle, setLearningStyle] = React.useState<"videos" | "reading" | "hands-on">("hands-on");
@@ -284,7 +278,7 @@ export default function OnboardingPage() {
 
   if (loadingInitial) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4">
+      <div className="mx-auto max-w-3xl space-y-6">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-80 w-full" />
       </div>
@@ -296,7 +290,7 @@ export default function OnboardingPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="text-xl font-semibold tracking-tight">
           Personalize your PathFinder journey
         </h1>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">
@@ -313,22 +307,17 @@ export default function OnboardingPage() {
             const active = s.num === step;
             const done = s.num < step;
             return (
-              <button
+              <Button
                 key={s.num}
                 type="button"
+                size="sm"
+                variant={active ? "default" : done ? "secondary" : "outline"}
                 onClick={() => s.num <= step && setStep(s.num)}
-                className={cn(
-                  "flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-medium transition-colors cursor-pointer",
-                  active
-                    ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                    : done
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                      : "border-[var(--border)] text-[var(--muted-foreground)]"
-                )}
+                className="justify-center"
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{s.title}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -352,7 +341,7 @@ export default function OnboardingPage() {
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-5">
+        <CardContent className="space-y-6">
           {step === 1 && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -437,19 +426,16 @@ export default function OnboardingPage() {
                 {INTEREST_OPTIONS.map((item) => {
                   const selected = interests.includes(item);
                   return (
-                    <button
+                    <Button
                       key={item}
                       type="button"
+                      size="sm"
+                      variant={selected ? "default" : "outline"}
                       onClick={() => toggleInterest(item)}
-                      className={cn(
-                        "rounded-full border px-3.5 py-2 text-sm font-medium transition-all cursor-pointer",
-                        selected
-                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
-                          : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
-                      )}
+                      className="rounded-full"
                     >
                       {item}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -469,9 +455,8 @@ export default function OnboardingPage() {
 
           {step === 3 && (
             <div className="space-y-5">
-              {/* Selected skills */}
               {ratedSkills.length > 0 && (
-                <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--muted)]/40 p-3.5">
+                <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
                     Your Rated Skills ({ratedSkills.length})
                   </p>
@@ -479,33 +464,30 @@ export default function OnboardingPage() {
                     {ratedSkills.map((sk) => (
                       <div
                         key={sk.name}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2"
                       >
                         <span className="text-sm font-medium">{sk.name}</span>
                         <div className="flex items-center gap-1.5">
                           {[0, 1, 2, 3].map((lvl) => (
-                            <button
+                            <Button
                               key={lvl}
                               type="button"
+                              size="sm"
+                              variant={sk.selfLevel === lvl ? "default" : "secondary"}
                               onClick={() => setSkillRating({ id: sk.skillId, name: sk.name }, lvl)}
-                              className={cn(
-                                "rounded-lg px-2 py-1 text-xs font-medium transition-colors cursor-pointer",
-                                sk.selfLevel === lvl
-                                  ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                                  : "bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                              )}
                             >
                               {LEVEL_LABELS[lvl]}
-                            </button>
+                            </Button>
                           ))}
-                          <button
+                          <Button
                             type="button"
+                            size="icon"
+                            variant="ghost"
                             onClick={() => removeRatedSkill(sk.name)}
-                            className="ml-1 rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
                             aria-label={`Remove ${sk.name}`}
                           >
                             <X className="h-3.5 w-3.5" />
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     ))}
@@ -513,7 +495,6 @@ export default function OnboardingPage() {
                 </div>
               )}
 
-              {/* Picker */}
               <div className="space-y-3">
                 <div className="relative">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-[var(--muted-foreground)]" />
@@ -530,26 +511,25 @@ export default function OnboardingPage() {
                       (r) => r.name.toLowerCase() === sk.name.toLowerCase()
                     );
                     return (
-                      <button
+                      <Button
                         key={sk.id}
                         type="button"
+                        size="sm"
+                        variant={already ? "secondary" : "outline"}
                         onClick={() => setSkillRating(sk, already ? 2 : 1)}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
-                          already
-                            ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                            : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
+                          "rounded-full",
+                          already && "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
                         )}
                       >
                         <Plus className="h-3 w-3" />
                         <span>{sk.name}</span>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Custom skill */}
               <div className="flex gap-2">
                 <Input
                   value={customSkillName}
@@ -576,13 +556,13 @@ export default function OnboardingPage() {
                   type="button"
                   onClick={() => setGoalType("unsure")}
                   className={cn(
-                    "rounded-2xl border p-4 text-left transition-all cursor-pointer",
+                    "rounded-xl border p-4 text-left cursor-pointer",
                     goalType === "unsure"
-                      ? "border-[var(--primary)] bg-[var(--accent)]/60 ring-2 ring-[var(--primary)]/20"
-                      : "border-[var(--border)] hover:bg-[var(--muted)]/50"
+                      ? "border-[var(--primary)] bg-[var(--accent)]"
+                      : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
                   )}
                 >
-                  <p className="font-semibold">I&apos;m not sure yet</p>
+                  <p className="text-sm font-semibold">I&apos;m not sure yet</p>
                   <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                     Get AI-ranked career matches + 15-minute try-before-you-commit intro modules.
                   </p>
@@ -591,13 +571,13 @@ export default function OnboardingPage() {
                   type="button"
                   onClick={() => setGoalType("known")}
                   className={cn(
-                    "rounded-2xl border p-4 text-left transition-all cursor-pointer",
+                    "rounded-xl border p-4 text-left cursor-pointer",
                     goalType === "known"
-                      ? "border-[var(--primary)] bg-[var(--accent)]/60 ring-2 ring-[var(--primary)]/20"
-                      : "border-[var(--border)] hover:bg-[var(--muted)]/50"
+                      ? "border-[var(--primary)] bg-[var(--accent)]"
+                      : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
                   )}
                 >
-                  <p className="font-semibold">I have a target role</p>
+                  <p className="text-sm font-semibold">I have a target role</p>
                   <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                     Pick your target track below and jump straight to skill calibration & gaps.
                   </p>
@@ -614,7 +594,7 @@ export default function OnboardingPage() {
                         type="button"
                         onClick={() => setTargetRoleId(role.id)}
                         className={cn(
-                          "rounded-xl border p-3 text-left transition-all cursor-pointer",
+                          "rounded-xl border p-3 text-left cursor-pointer",
                           active
                             ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
                             : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
@@ -642,9 +622,7 @@ export default function OnboardingPage() {
                   <label htmlFor="hoursSlider" className="text-sm font-medium">
                     Study hours available per week
                   </label>
-                  <span className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-sm font-bold text-[var(--accent-foreground)]">
-                    {hoursPerWeek} hrs / week
-                  </span>
+                  <Badge variant="default">{hoursPerWeek} hrs / week</Badge>
                 </div>
                 <input
                   id="hoursSlider"
@@ -668,19 +646,14 @@ export default function OnboardingPage() {
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
                   {[4, 8, 12, 16, 24].map((w) => (
-                    <button
+                    <Button
                       key={w}
                       type="button"
+                      variant={timelineWeeks === w ? "default" : "outline"}
                       onClick={() => setTimelineWeeks(w)}
-                      className={cn(
-                        "rounded-xl border px-4 py-2 text-sm font-medium cursor-pointer",
-                        timelineWeeks === w
-                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                          : "border-[var(--border)] hover:bg-[var(--muted)]"
-                      )}
                     >
                       {w} weeks
-                    </button>
+                    </Button>
                   ))}
                   <Input
                     type="number"
@@ -706,19 +679,14 @@ export default function OnboardingPage() {
                     { id: "videos" as const, label: "Video walkthroughs" },
                     { id: "reading" as const, label: "Docs & articles" },
                   ].map((opt) => (
-                    <button
+                    <Button
                       key={opt.id}
                       type="button"
+                      variant={learningStyle === opt.id ? "default" : "outline"}
                       onClick={() => setLearningStyle(opt.id)}
-                      className={cn(
-                        "rounded-xl border px-3.5 py-2.5 text-sm font-medium cursor-pointer",
-                        learningStyle === opt.id
-                          ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                          : "border-[var(--border)] hover:bg-[var(--muted)]"
-                      )}
                     >
                       {opt.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -726,7 +694,7 @@ export default function OnboardingPage() {
           )}
 
           {step === 6 && (
-            <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/30 p-4 text-sm">
+            <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4 text-sm">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <p className="text-xs text-[var(--muted-foreground)]">Education</p>
@@ -786,7 +754,7 @@ export default function OnboardingPage() {
           {error && (
             <p
               role="alert"
-              className="rounded-lg bg-red-500/10 p-3 text-xs font-medium text-red-600 dark:text-red-400"
+              className="rounded-lg border border-[var(--foreground)]/30 bg-[var(--muted)] p-3 text-xs font-medium text-[var(--foreground)]"
             >
               {error}
             </p>

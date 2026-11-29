@@ -14,7 +14,7 @@ import {
   Loader2,
   AlertTriangle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -329,7 +329,7 @@ export default function AssessmentPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">Skill Assessment</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Skill Assessment</h1>
             <OfflineModeBadge show={source === "fallback" && phase !== "setup"} />
           </div>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
@@ -423,7 +423,7 @@ export default function AssessmentPage() {
                   onClick={runQuickAssess}
                   disabled={submitting || !selectedRoleId}
                 >
-                  <Zap className="h-4 w-4 text-amber-500" />
+                  <Zap className="h-4 w-4 text-[var(--primary)]" />
                   <span>Quick Assess (Self-ratings only)</span>
                 </Button>
               </div>
@@ -435,7 +435,7 @@ export default function AssessmentPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Recent Attempts</CardTitle>
+              <CardTitle>Recent Attempts</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {history.length === 0 ? (
@@ -486,7 +486,7 @@ export default function AssessmentPage() {
               </div>
               <div className="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
                 {timerEnabled && (
-                  <span className="inline-flex items-center gap-1 font-mono font-semibold">
+                  <span className="inline-flex items-center gap-1 font-semibold">
                     <Clock className="h-3.5 w-3.5" />
                     {secondsLeft}s
                   </span>
@@ -499,7 +499,7 @@ export default function AssessmentPage() {
             <Progress
               value={(currentQuestionNum / Math.max(1, totalEstimatedQuestions)) * 100}
             />
-            <CardTitle className="pt-2 text-lg leading-snug">
+            <CardTitle className="pt-2 leading-snug">
               {currentQuestion.question}
             </CardTitle>
           </CardHeader>
@@ -516,29 +516,29 @@ export default function AssessmentPage() {
                     disabled={revealed}
                     onClick={() => handleOptionClick(idx)}
                     className={cn(
-                      "flex w-full items-center justify-between rounded-xl border p-3.5 text-left text-sm transition-all cursor-pointer",
+                      "flex w-full items-center justify-between rounded-xl border p-4 text-left text-sm cursor-pointer",
                       revealed
                         ? isCorrect
-                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                          ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]"
                           : isSelected
-                            ? "border-red-500 bg-red-500/10 text-red-600 dark:text-red-400"
+                            ? "border-dashed border-[var(--muted-foreground)] bg-[var(--muted)] text-[var(--muted-foreground)]"
                             : "border-[var(--border)] opacity-60"
                         : isSelected
-                          ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                          : "border-[var(--border)] hover:bg-[var(--muted)]"
+                          ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]"
+                          : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
                     )}
                   >
                     <span>
-                      <strong className="mr-2 font-mono text-xs">
+                      <strong className="mr-2 text-xs">
                         {String.fromCharCode(65 + idx)}.
                       </strong>
                       {opt}
                     </span>
                     {revealed && isCorrect && (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--primary)]" />
                     )}
                     {revealed && isSelected && !isCorrect && (
-                      <XCircle className="h-4 w-4 shrink-0 text-red-500" />
+                      <XCircle className="h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
                     )}
                   </button>
                 );
@@ -546,7 +546,7 @@ export default function AssessmentPage() {
             </div>
 
             {revealed && (
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/60 p-3.5 text-xs leading-relaxed">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4 text-xs leading-relaxed">
                 <p className="font-semibold text-[var(--foreground)]">Explanation</p>
                 <p className="mt-1 text-[var(--muted-foreground)]">
                   {currentQuestion.explanation}
@@ -575,8 +575,8 @@ export default function AssessmentPage() {
       {phase === "results" && resultData && (
         <div className="space-y-6">
           {resultData.lessAccurateWarning && (
-            <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-300">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
+            <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4 text-xs text-[var(--foreground)]">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--primary)]" />
               <span>
                 Quick Assess mode uses self-ratings only and is flagged as less accurate. Take the Adaptive Quiz when ready for verified calibration.
               </span>
@@ -586,14 +586,14 @@ export default function AssessmentPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div>
                     <CardTitle>Skill Calibration Radar</CardTitle>
                     <CardDescription>
                       Blended final score vs self-rating baseline
                     </CardDescription>
                   </div>
-                  <Badge variant="primary" className="text-sm px-3 py-1">
+                  <Badge variant="primary" className="px-3 py-1">
                     Overall: {resultData.overallScore}%
                   </Badge>
                 </div>
@@ -662,12 +662,10 @@ export default function AssessmentPage() {
                 ))}
 
                 <div className="pt-2">
-                  <Link href="/gaps">
-                    <Button className="w-full" size="lg">
-                      <Sparkles className="h-4 w-4" />
-                      <span>Run Skill-Gap Analysis</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
+                  <Link href="/gaps" className={buttonVariants({ size: "lg", className: "w-full" })}>
+                    <Sparkles className="h-4 w-4" />
+                    <span>Run Skill-Gap Analysis</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </CardContent>

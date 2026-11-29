@@ -13,7 +13,7 @@ import {
   FlaskConical,
   Loader2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ import { Tabs } from "@/components/ui/dialog";
 import { ScoreRing } from "@/components/charts/fit-ring";
 import { OfflineModeBadge, WhyThisPopover } from "@/components/ai/explainability";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils";
 
 interface CareerMatch {
   roleId: string;
@@ -216,7 +217,7 @@ export default function CareersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">Career Exploration</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Career Exploration</h1>
             <OfflineModeBadge show={source === "fallback"} />
           </div>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
@@ -224,7 +225,7 @@ export default function CareersPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Tabs
             value={tab}
             onValueChange={setTab}
@@ -251,10 +252,10 @@ export default function CareersPage() {
         loadingRecs ? (
           <div className="space-y-4">
             <p className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
-              <Sparkles className="h-4 w-4 animate-pulse text-[var(--primary)]" />
+              <Sparkles className="h-4 w-4 text-[var(--primary)]" />
               Analyzing your skill overlap, interests, and career trajectory…
             </p>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               {[1, 2, 3, 4].map((i) => (
                 <Skeleton key={i} className="h-64 w-full" />
               ))}
@@ -263,7 +264,7 @@ export default function CareersPage() {
         ) : recsError ? (
           <Card>
             <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-              <p className="text-sm text-red-500">{recsError}</p>
+              <p className="text-sm">{recsError}</p>
               <Button onClick={() => fetchRecommendations({ refresh: true })}>
                 Retry career matching
               </Button>
@@ -272,8 +273,8 @@ export default function CareersPage() {
         ) : (
           <div className="space-y-6">
             {overallAdvice && (
-              <Card className="border-[var(--primary)]/25 bg-[var(--accent)]/35">
-                <CardContent className="flex items-start gap-3 p-5">
+              <Card className="border-[var(--primary)]/30 bg-[var(--accent)]">
+                <CardContent className="flex items-start gap-3 p-6">
                   <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]" />
                   <div>
                     <p className="text-sm font-semibold">AI Advisor Summary</p>
@@ -285,13 +286,12 @@ export default function CareersPage() {
               </Card>
             )}
 
-            {/* Try-before-you-commit flow for unsure students */}
             {(goalType === "unsure" || tryModules.length > 0) && (
-              <Card className="border-dashed border-teal-500/40 bg-teal-500/5">
-                <CardHeader className="pb-3">
+              <Card className="border-dashed">
+                <CardHeader className="pb-4">
                   <div className="flex items-center gap-2">
-                    <FlaskConical className="h-5 w-5 text-[var(--secondary)]" />
-                    <CardTitle className="text-base">
+                    <FlaskConical className="h-5 w-5 text-[var(--primary)]" />
+                    <CardTitle>
                       Try-Before-You-Commit: Sample your top 2 paths
                     </CardTitle>
                   </div>
@@ -303,21 +303,19 @@ export default function CareersPage() {
                   {tryModules.map((mod) => (
                     <div
                       key={mod.roleId}
-                      className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
+                      className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h4 className="font-semibold">{mod.roleName}</h4>
-                          {mod.completed ? (
-                            <Badge variant="success">Completed</Badge>
-                          ) : (
-                            <Badge variant="secondary">15 min intro</Badge>
-                          )}
+                          <h4 className="text-sm font-semibold">{mod.roleName}</h4>
+                          <Badge variant={mod.completed ? "default" : "outline"}>
+                            {mod.completed ? "Completed" : "15 min intro"}
+                          </Badge>
                         </div>
                         <p className="mt-1.5 text-xs text-[var(--muted-foreground)]">
                           {mod.introSummary}
                         </p>
-                        <div className="mt-3 rounded-lg bg-[var(--muted)]/60 p-2.5">
+                        <div className="mt-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
                           <p className="text-xs font-semibold">
                             Starter Task: {mod.miniProjectTitle}
                           </p>
@@ -331,7 +329,7 @@ export default function CareersPage() {
                       <div className="mt-3 flex gap-2">
                         <Button
                           size="sm"
-                          variant={mod.completed ? "outline" : "secondary"}
+                          variant={mod.completed ? "outline" : "default"}
                           disabled={mod.completed || completingTryId === mod.roleId}
                           onClick={() => completeTryModule(mod.roleId)}
                         >
@@ -342,10 +340,11 @@ export default function CareersPage() {
                             {mod.completed ? "Re-ranked" : "Complete intro & re-rank"}
                           </span>
                         </Button>
-                        <Link href={`/careers/${mod.roleSlug}`}>
-                          <Button size="sm" variant="ghost">
-                            Inspect role
-                          </Button>
+                        <Link
+                          href={`/careers/${mod.roleSlug}`}
+                          className={buttonVariants({ variant: "ghost", size: "sm" })}
+                        >
+                          Inspect role
                         </Link>
                       </div>
                     </div>
@@ -354,17 +353,15 @@ export default function CareersPage() {
               </Card>
             )}
 
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               {careers.map((career) => {
                 const isGoal = targetRoleId === career.roleId;
                 return (
                   <Card
                     key={career.roleId}
-                    className={
-                      isGoal ? "border-[var(--primary)] ring-1 ring-[var(--primary)]/30" : ""
-                    }
+                    className={cn(isGoal && "border-[var(--primary)]")}
                   >
-                    <CardHeader className="pb-3">
+                    <CardHeader className="pb-4">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-center gap-3.5">
                           <ScoreRing value={career.fitScore} label={`${career.roleName} fit`} />
@@ -393,7 +390,7 @@ export default function CareersPage() {
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {career.matchedSkills.length > 0 ? (
                             career.matchedSkills.slice(0, 5).map((s) => (
-                              <Badge key={s} variant="success">
+                              <Badge key={s} variant="default">
                                 <CheckCircle2 className="h-3 w-3" />
                                 {s}
                               </Badge>
@@ -419,7 +416,7 @@ export default function CareersPage() {
                         </div>
                       </div>
 
-                      <div className="rounded-xl bg-[var(--muted)]/50 p-3 text-xs">
+                      <div className="rounded-lg border border-[var(--border)] bg-[var(--muted)] p-3 text-xs">
                         <p className="font-semibold">First Milestone</p>
                         <p className="mt-0.5 text-[var(--muted-foreground)]">
                           {career.firstMilestone}
@@ -427,11 +424,15 @@ export default function CareersPage() {
                       </div>
 
                       <div className="flex flex-wrap gap-2 pt-1">
-                        <Link href={`/careers/${career.roleSlug}`} className="flex-1">
-                          <Button variant="outline" className="w-full">
-                            <span>Explore</span>
-                            <ArrowRight className="h-4 w-4" />
-                          </Button>
+                        <Link
+                          href={`/careers/${career.roleSlug}`}
+                          className={cn(
+                            buttonVariants({ variant: "outline" }),
+                            "flex-1"
+                          )}
+                        >
+                          <span>Explore</span>
+                          <ArrowRight className="h-4 w-4" />
                         </Link>
                         <Button
                           className="flex-1"
@@ -454,7 +455,7 @@ export default function CareersPage() {
       ) : (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[220px]">
+            <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-3 h-4 w-4 text-[var(--muted-foreground)]" />
               <Input
                 value={searchQuery}
@@ -465,42 +466,40 @@ export default function CareersPage() {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {categories.map((cat) => (
-                <button
+                <Button
                   key={cat}
                   type="button"
+                  size="sm"
+                  variant={categoryFilter === cat ? "default" : "outline"}
                   onClick={() => setCategoryFilter(cat)}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                    categoryFilter === cat
-                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                      : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
-                  }`}
+                  className="rounded-full"
                 >
                   {cat === "all" ? "All tracks" : cat}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           {loadingCatalog ? (
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <Skeleton key={i} className="h-48 w-full" />
               ))}
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredCatalog.map((role) => (
                 <Card key={role.id} className="flex flex-col justify-between">
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="text-base">{role.name}</CardTitle>
+                      <CardTitle className="text-sm font-semibold">{role.name}</CardTitle>
                       <Badge variant="outline">{role.category}</Badge>
                     </div>
-                    <CardDescription className="line-clamp-2">
+                    <CardDescription className="line-clamp-2 text-xs">
                       {role.description}
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-3">
+                  <CardContent className="space-y-4">
                     <div className="flex flex-wrap gap-1">
                       {role.roleSkills.slice(0, 5).map((rs) => (
                         <Badge key={rs.skill.name} variant="default">
@@ -509,11 +508,15 @@ export default function CareersPage() {
                       ))}
                     </div>
                     <div className="flex gap-2">
-                      <Link href={`/careers/${role.slug}`} className="flex-1">
-                        <Button variant="outline" size="sm" className="w-full">
-                          <Compass className="h-3.5 w-3.5" />
-                          Details
-                        </Button>
+                      <Link
+                        href={`/careers/${role.slug}`}
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "flex-1"
+                        )}
+                      >
+                        <Compass className="h-3.5 w-3.5" />
+                        Details
                       </Link>
                       <Button
                         size="sm"

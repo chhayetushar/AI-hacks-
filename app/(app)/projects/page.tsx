@@ -195,7 +195,7 @@ export default function ProjectsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">Portfolio Projects</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Portfolio Projects</h1>
             <OfflineModeBadge show={source === "fallback"} />
           </div>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
@@ -204,20 +204,18 @@ export default function ProjectsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {["all", "beginner", "intermediate", "advanced"].map((d) => (
-              <button
+              <Button
                 key={d}
                 type="button"
+                size="sm"
+                variant={difficultyFilter === d ? "default" : "outline"}
                 onClick={() => setDifficultyFilter(d)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
-                  difficultyFilter === d
-                    ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                    : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
-                }`}
+                className="rounded-full capitalize"
               >
                 {d}
-              </button>
+              </Button>
             ))}
           </div>
           <Button
@@ -234,13 +232,13 @@ export default function ProjectsPage() {
 
       {/* Unlock Progression Banner */}
       {unlockState && (
-        <Card className="border-[var(--primary)]/20 bg-[var(--accent)]/30">
-          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 text-xs">
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5 text-xs">
             <div className="flex items-center gap-2">
               {unlockState.unlockedIntermediate ? (
-                <Unlock className="h-4 w-4 text-emerald-500" />
+                <Unlock className="h-4 w-4 shrink-0 text-[var(--primary)]" />
               ) : (
-                <Lock className="h-4 w-4 text-amber-500" />
+                <Lock className="h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
               )}
               <span>
                 <strong>Level Progression:</strong>{" "}
@@ -259,16 +257,14 @@ export default function ProjectsPage() {
         </Card>
       )}
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {visibleProjects.map((proj) => (
           <Card
             key={proj.id}
             className={
-              proj.status === "completed"
-                ? "border-emerald-500/35"
-                : proj.status === "in_progress"
-                  ? "border-[var(--primary)]/40"
-                  : ""
+              proj.status === "completed" || proj.status === "in_progress"
+                ? "border-[var(--primary)]"
+                : ""
             }
           >
             <CardHeader className="pb-3">
@@ -306,7 +302,7 @@ export default function ProjectsPage() {
                       <Clock className="h-3 w-3" />~{proj.estimatedHours}h
                     </span>
                   </div>
-                  <CardTitle className="text-lg">{proj.title}</CardTitle>
+                  <CardTitle>{proj.title}</CardTitle>
                 </div>
                 <WhyThisPopover title="Why this project" reasoning={proj.whyForYou} />
               </div>
@@ -327,12 +323,12 @@ export default function ProjectsPage() {
                 ))}
               </div>
 
-              <div className="rounded-xl bg-[var(--muted)]/50 p-3 text-xs">
+              <div className="rounded-xl bg-[var(--muted)] p-3.5 text-xs">
                 <p className="font-semibold">Key Milestones</p>
                 <ul className="mt-1 space-y-1 text-[var(--muted-foreground)]">
                   {proj.milestones.slice(0, 3).map((m) => (
                     <li key={m} className="flex items-start gap-1.5">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--secondary)]" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
                       <span>{m}</span>
                     </li>
                   ))}
@@ -340,7 +336,7 @@ export default function ProjectsPage() {
               </div>
 
               {proj.lockedHint && (
-                <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-[var(--muted-foreground)]">
                   Tip: {proj.lockedHint}
                 </p>
               )}
@@ -380,20 +376,20 @@ export default function ProjectsPage() {
           <div className="space-y-4">
             <div>
               <Badge className="capitalize">{activeProject.difficulty}</Badge>
-              <h2 className="mt-2 text-xl font-bold">{activeProject.title}</h2>
+              <h2 className="mt-2 text-xl font-semibold">{activeProject.title}</h2>
               <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                 {activeProject.portfolioValue}
               </p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/40 p-3.5">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4">
               <p className="text-xs font-semibold">Suggested Folder Structure</p>
-              <pre className="mt-1.5 overflow-x-auto font-mono text-xs text-[var(--foreground)]">
+              <pre className="mt-1.5 overflow-x-auto font-sans text-xs text-[var(--foreground)]">
                 {activeProject.folderStructure}
               </pre>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/40 p-3.5">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold">Portfolio README Template</p>
                 <Button
@@ -409,12 +405,12 @@ export default function ProjectsPage() {
                   Copy
                 </Button>
               </div>
-              <pre className="mt-1.5 max-h-32 overflow-auto whitespace-pre-wrap font-mono text-xs text-[var(--muted-foreground)]">
+              <pre className="mt-1.5 max-h-32 overflow-auto whitespace-pre-wrap font-sans text-xs text-[var(--muted-foreground)]">
                 {activeProject.readmeTemplate}
               </pre>
             </div>
 
-            <div className="rounded-xl border border-teal-500/25 bg-teal-500/5 p-3 text-xs">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--accent)] p-3.5 text-xs text-[var(--foreground)]">
               <strong>How to present this in your portfolio:</strong> Lead with the problem you solved, mention concrete metrics (MAE/latency/Lighthouse/test coverage), and highlight one design tradeoff you reasoned through.
             </div>
 

@@ -20,7 +20,7 @@ import {
   RefreshCw,
   Loader2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -252,7 +252,7 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-xl font-semibold tracking-tight">
             Welcome back, {data.user.name.split(" ")[0]}
           </h1>
           <p className="mt-0.5 text-sm text-[var(--muted-foreground)]">
@@ -263,7 +263,7 @@ export default function DashboardPage() {
         </div>
 
         <Button
-          variant={data.stats.checkedInToday ? "outline" : "secondary"}
+          variant={data.stats.checkedInToday ? "outline" : "default"}
           size="sm"
           disabled={checkingIn}
           onClick={handleDailyCheckin}
@@ -283,9 +283,9 @@ export default function DashboardPage() {
 
       {/* Adaptation Loop Banner */}
       {data.adaptationTrigger.shouldAdapt && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]" />
             <div>
               <p className="text-sm font-semibold">
                 Your pace changed — ready to adapt your plan?
@@ -307,8 +307,8 @@ export default function DashboardPage() {
       )}
 
       {/* Top Hero Row: Next Step + Readiness Gauge */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2 border-[var(--primary)]/25 bg-gradient-to-br from-[var(--accent)]/40 to-[var(--card)]">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2 border-[var(--primary)]">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <Badge variant="primary">Your Next Step</Badge>
@@ -323,7 +323,7 @@ export default function DashboardPage() {
             {data.nextStepTask ? (
               <>
                 <div>
-                  <h2 className="text-lg font-bold">{data.nextStepTask.title}</h2>
+                  <h2 className="text-xl font-semibold">{data.nextStepTask.title}</h2>
                   <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                     {data.nextStepTask.description}
                   </p>
@@ -337,7 +337,7 @@ export default function DashboardPage() {
                     value={hoursInput}
                     onChange={(e) => setHoursInput(e.target.value)}
                     placeholder={`Hours spent (${data.nextStepTask.estimatedHours}h)`}
-                    className="w-48"
+                    className="w-full sm:w-48"
                     aria-label="Hours spent on task"
                   />
                   <Button onClick={handleCompleteNextTask} disabled={completingTask}>
@@ -348,15 +348,15 @@ export default function DashboardPage() {
                     )}
                     <span>Mark Complete</span>
                   </Button>
-                  <Link href="/roadmap">
-                    <Button variant="outline">Open Week {data.nextStepTask.weekNumber}</Button>
+                  <Link href="/roadmap" className={buttonVariants({ variant: "outline" })}>
+                    Open Week {data.nextStepTask.weekNumber}
                   </Link>
                 </div>
               </>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold">
+                  <h2 className="text-xl font-semibold">
                     {data.stats.tasksTotal > 0
                       ? "All active roadmap tasks completed!"
                       : "Build your personalised roadmap"}
@@ -367,11 +367,12 @@ export default function DashboardPage() {
                       : "Complete your skill check and generate a weekly roadmap."}
                   </p>
                 </div>
-                <Link href={data.stats.tasksTotal > 0 ? "/projects" : "/roadmap"}>
-                  <Button>
-                    <span>{data.stats.tasksTotal > 0 ? "Explore Projects" : "Create Roadmap"}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
+                <Link
+                  href={data.stats.tasksTotal > 0 ? "/projects" : "/roadmap"}
+                  className={buttonVariants()}
+                >
+                  <span>{data.stats.tasksTotal > 0 ? "Explore Projects" : "Create Roadmap"}</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             )}
@@ -384,7 +385,7 @@ export default function DashboardPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
                 Role Readiness
               </p>
-              <p className="text-base font-bold">
+              <p className="text-xl font-semibold">
                 {data.targetRole?.name ?? "No role selected"}
               </p>
               <p className="text-xs text-[var(--muted-foreground)]">
@@ -406,18 +407,18 @@ export default function DashboardPage() {
       {/* 5 Stats Row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-5">
             <p className="text-xs text-[var(--muted-foreground)]">Roadmap Progress</p>
-            <p className="mt-1 text-2xl font-bold">{data.stats.roadmapProgressPct}%</p>
+            <p className="mt-1 text-xl font-semibold">{data.stats.roadmapProgressPct}%</p>
             <Progress value={data.stats.roadmapProgressPct} className="mt-2 h-1.5" />
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-5">
             <p className="text-xs text-[var(--muted-foreground)]">
               Week {data.stats.currentWeek} Tasks
             </p>
-            <p className="mt-1 text-2xl font-bold">
+            <p className="mt-1 text-xl font-semibold">
               {data.stats.thisWeekDone}/{data.stats.thisWeekPlanned}
             </p>
             <p className="mt-1 text-xs text-[var(--muted-foreground)]">
@@ -426,19 +427,19 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-5">
             <p className="text-xs text-[var(--muted-foreground)]">Study Streak</p>
-            <p className="mt-1 flex items-center gap-1.5 text-2xl font-bold">
-              <Flame className="h-5 w-5 text-amber-500" />
+            <p className="mt-1 flex items-center gap-1.5 text-xl font-semibold">
+              <Flame className="h-5 w-5 text-[var(--primary)]" />
               {data.stats.streakDays} days
             </p>
             <p className="mt-1 text-xs text-[var(--muted-foreground)]">Keep daily momentum</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-5">
             <p className="text-xs text-[var(--muted-foreground)]">Hours Logged</p>
-            <p className="mt-1 flex items-center gap-1.5 text-2xl font-bold">
+            <p className="mt-1 flex items-center gap-1.5 text-xl font-semibold">
               <Clock className="h-5 w-5 text-[var(--primary)]" />
               {data.stats.hoursLogged}h
             </p>
@@ -448,10 +449,10 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-5">
             <p className="text-xs text-[var(--muted-foreground)]">Skills Improved</p>
-            <p className="mt-1 flex items-center gap-1.5 text-2xl font-bold">
-              <TrendingUp className="h-5 w-5 text-emerald-500" />
+            <p className="mt-1 flex items-center gap-1.5 text-xl font-semibold">
+              <TrendingUp className="h-5 w-5 text-[var(--primary)]" />
               {data.stats.skillsImproved}
             </p>
             <p className="mt-1 text-xs text-[var(--muted-foreground)]">
@@ -463,22 +464,23 @@ export default function DashboardPage() {
 
       {/* AI Weekly Insight */}
       {insight && (
-        <Card className="border-[var(--secondary)]/30 bg-teal-500/5">
-          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[var(--secondary)]" />
-                <span className="text-sm font-bold">{insight.headline}</span>
+                <Sparkles className="h-4 w-4 text-[var(--primary)]" />
+                <span className="text-sm font-semibold">{insight.headline}</span>
                 <OfflineModeBadge show={insightSource === "fallback"} />
               </div>
               <p className="text-xs text-[var(--muted-foreground)]">
                 {insight.summary} <strong>Focus next:</strong> {insight.focusNext}
               </p>
             </div>
-            <Link href="/roadmap">
-              <Button size="sm" variant="outline">
-                Go to Week {data.stats.currentWeek}
-              </Button>
+            <Link
+              href="/roadmap"
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+            >
+              Go to Week {data.stats.currentWeek}
             </Link>
           </CardContent>
         </Card>
@@ -488,7 +490,7 @@ export default function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Weekly Task Completion</CardTitle>
+            <CardTitle>Weekly Task Completion</CardTitle>
             <CardDescription>Planned vs completed tasks per week</CardDescription>
           </CardHeader>
           <CardContent>
@@ -507,7 +509,7 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Readiness Over Time</CardTitle>
+            <CardTitle>Readiness Over Time</CardTitle>
             <CardDescription>Progression across skill assessments</CardDescription>
           </CardHeader>
           <CardContent>
@@ -526,7 +528,7 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Skills Radar (Baseline vs Now)</CardTitle>
+            <CardTitle>Skills Radar (Baseline vs Now)</CardTitle>
             <CardDescription>Self baseline vs verified current score</CardDescription>
           </CardHeader>
           <CardContent>
@@ -549,20 +551,20 @@ export default function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Award className="h-5 w-5 text-amber-500" />
+            <CardTitle className="flex items-center gap-2">
+              <Award className="h-5 w-5 text-[var(--primary)]" />
               Badges & Milestones ({data.badges.filter((b) => b.earned).length}/{data.badges.length})
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-2.5 sm:grid-cols-2">
+          <CardContent className="grid gap-3 sm:grid-cols-2">
             {data.badges.map((b) => (
               <div
                 key={b.id}
                 className={cn(
-                  "rounded-xl border p-3 text-xs transition-opacity",
+                  "rounded-xl border p-3.5 text-xs",
                   b.earned
-                    ? "border-amber-500/35 bg-amber-500/10"
-                    : "border-[var(--border)] opacity-55"
+                    ? "border-[var(--primary)] bg-[var(--accent)]"
+                    : "border-[var(--border)] opacity-60"
                 )}
               >
                 <div className="flex items-center justify-between gap-1">
@@ -581,7 +583,7 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Quick Module Shortcuts</CardTitle>
+            <CardTitle>Quick Module Shortcuts</CardTitle>
             <CardDescription>Jump to any stage of your career journey</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -598,7 +600,7 @@ export default function DashboardPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border)] p-4 text-center text-xs font-medium hover:border-[var(--primary)]/50 hover:bg-[var(--muted)]/50 transition-colors"
+                  className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border)] p-4 text-center text-xs font-medium hover:border-[var(--primary)] hover:bg-[var(--muted)]"
                 >
                   <Icon className="h-5 w-5 text-[var(--primary)]" />
                   <span>{item.label}</span>

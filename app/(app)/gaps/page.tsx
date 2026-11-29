@@ -13,7 +13,7 @@ import {
   TrendingUp,
   Loader2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -150,7 +150,7 @@ export default function GapsPage() {
     return (
       <div className="space-y-4">
         <p className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
-          <Sparkles className="h-4 w-4 animate-pulse text-[var(--primary)]" />
+          <Sparkles className="h-4 w-4 text-[var(--primary)]" />
           Computing weighted skill readiness & prerequisite priorities…
         </p>
         <Skeleton className="h-44 w-full" />
@@ -182,7 +182,7 @@ export default function GapsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">Skill-Gap Analysis</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Skill-Gap Analysis</h1>
             <OfflineModeBadge show={source === "fallback"} />
           </div>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
@@ -200,17 +200,15 @@ export default function GapsPage() {
             <RefreshCw className={`h-4 w-4 ${analyzing ? "animate-spin" : ""}`} />
             <span>Recompute Gaps</span>
           </Button>
-          <Link href="/roadmap">
-            <Button size="sm">
-              <span>Generate my roadmap</span>
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+          <Link href="/roadmap" className={buttonVariants({ size: "sm" })}>
+            <span>Generate my roadmap</span>
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
 
       {/* Top Readiness + Simulator + Main Gap */}
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
             <ScoreRing
@@ -227,7 +225,7 @@ export default function GapsPage() {
                   Weighted coverage of {analysis.targetRole} skills
                 </span>
               </div>
-              <p className="text-base font-semibold leading-snug">
+              <p className="text-sm font-semibold leading-snug">
                 {analysis.mainGapSummary}
               </p>
               <p className="text-xs text-[var(--muted-foreground)]">
@@ -238,10 +236,10 @@ export default function GapsPage() {
         </Card>
 
         {simulation && (
-          <Card className="border-[var(--secondary)]/30 bg-teal-500/5">
+          <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <TrendingUp className="h-4 w-4 text-[var(--secondary)]" />
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-[var(--primary)]" />
                 Role-Readiness Simulator
               </CardTitle>
               <CardDescription>
@@ -250,11 +248,11 @@ export default function GapsPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-[var(--muted-foreground)]">
+                <span className="text-xl font-semibold text-[var(--muted-foreground)]">
                   {simulation.currentReadiness}%
                 </span>
-                <ArrowRight className="h-4 w-4 text-[var(--secondary)]" />
-                <span className="text-3xl font-extrabold text-[var(--secondary)]">
+                <ArrowRight className="h-4 w-4 text-[var(--primary)]" />
+                <span className="text-xl font-semibold text-[var(--primary)]">
                   {simulation.projectedReadiness}%
                 </span>
                 <Badge variant="success">+{simulation.delta}%</Badge>
@@ -272,15 +270,15 @@ export default function GapsPage() {
         {/* You Have */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-[var(--primary)]" />
               You Have ({analysis.existingSkills.length})
             </CardTitle>
             <CardDescription>
               Verified or solid baseline strengths ready to build on.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2.5">
+          <CardContent className="space-y-3">
             {analysis.existingSkills.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[var(--border)] p-4 text-xs text-[var(--muted-foreground)]">
                 No role skills have crossed baseline threshold yet — take the{" "}
@@ -297,15 +295,15 @@ export default function GapsPage() {
               analysis.existingSkills.map((sk) => (
                 <div
                   key={sk.name}
-                  className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--accent)] p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+                    <span className="text-sm font-semibold text-[var(--foreground)]">
                       {sk.name}
                     </span>
                     <Badge variant="success">{sk.level}</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-emerald-700/80 dark:text-emerald-300/80">
+                  <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                     {sk.evidence}
                   </p>
                 </div>
@@ -317,7 +315,7 @@ export default function GapsPage() {
         {/* You Need */}
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2">
               <Target className="h-5 w-5 text-[var(--primary)]" />
               You Need ({analysis.gaps.length})
             </CardTitle>
@@ -327,18 +325,18 @@ export default function GapsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {analysis.gaps.length === 0 ? (
-              <p className="text-sm text-emerald-600">
+              <p className="text-sm text-[var(--primary)]">
                 You already meet all target levels for {analysis.targetRole}! Jump to Projects or Interview Prep.
               </p>
             ) : (
               analysis.gaps.map((g) => (
                 <div
                   key={g.skill}
-                  className="rounded-xl border border-[var(--border)] p-4 space-y-2.5"
+                  className="space-y-2.5 rounded-xl border border-[var(--border)] p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold">{g.skill}</span>
+                      <span className="text-sm font-semibold">{g.skill}</span>
                       <Badge
                         variant={
                           g.priority === "high"
@@ -407,7 +405,7 @@ export default function GapsPage() {
               <Select
                 value={compareRoleId}
                 onChange={(e) => handleCompareChange(e.target.value)}
-                className="w-64"
+                className="w-full sm:w-64"
                 aria-label="Compare against role"
               >
                 {roles
@@ -424,13 +422,13 @@ export default function GapsPage() {
             {[comparison.primary, comparison.secondary].map((side, i) => (
               <div
                 key={side.roleId}
-                className="flex items-center justify-between rounded-2xl border border-[var(--border)] p-4"
+                className="flex items-center justify-between rounded-xl border border-[var(--border)] p-4"
               >
                 <div>
                   <Badge variant={i === 0 ? "primary" : "secondary"}>
                     {i === 0 ? "Target Goal" : "Comparison"}
                   </Badge>
-                  <h4 className="mt-2 text-lg font-bold">{side.roleName}</h4>
+                  <h4 className="mt-2 text-xl font-semibold">{side.roleName}</h4>
                   <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                     {side.gapCount} skills to close ({side.highPriorityCount} high priority)
                   </p>

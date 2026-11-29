@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "framer-motion";
 import {
   Map,
   Sparkles,
@@ -26,7 +25,7 @@ import {
   Clock,
   Loader2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -322,7 +321,7 @@ export default function RoadmapPage() {
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">Learning Roadmap</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Learning Roadmap</h1>
             <OfflineModeBadge show={source === "fallback"} />
             {roadmap && (
               <Badge variant="outline">v{roadmap.version}</Badge>
@@ -344,11 +343,12 @@ export default function RoadmapPage() {
           </Button>
           {roadmap && (
             <>
-              <a href="/api/roadmap/export.ics">
-                <Button variant="outline" size="sm">
-                  <CalendarPlus className="h-4 w-4" />
-                  <span className="hidden sm:inline">Add to calendar</span>
-                </Button>
+              <a
+                href="/api/roadmap/export.ics"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <CalendarPlus className="h-4 w-4" />
+                <span className="hidden sm:inline">Add to calendar</span>
               </a>
               <Button
                 variant="outline"
@@ -365,7 +365,7 @@ export default function RoadmapPage() {
 
       {/* Confirm & Generate Panel */}
       {showBuilder && (
-        <Card className="no-print border-[var(--primary)]/30">
+        <Card className="no-print border-[var(--primary)]">
           <CardHeader>
             <CardTitle>Configure & Generate Roadmap</CardTitle>
             <CardDescription>
@@ -413,8 +413,8 @@ export default function RoadmapPage() {
                 <div className="space-y-1 text-xs text-[var(--muted-foreground)]">
                   {peerBenchmark && <p>{peerBenchmark.note}</p>}
                   {realityCheck && !realityCheck.feasible && realityCheck.warningMessage && (
-                    <p className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    <p className="flex items-center gap-1.5 text-[var(--foreground)]">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
                       {realityCheck.warningMessage}
                     </p>
                   )}
@@ -437,69 +437,71 @@ export default function RoadmapPage() {
       {roadmap && (
         <>
           {/* Adaptation Banner + Pace Controls */}
-          <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-bold">{roadmap.title}</h2>
-                <Badge variant="secondary">
-                  {roadmap.hoursPerWeek}h/wk × {roadmap.weeks} wks
-                </Badge>
-                <Badge variant="success">
-                  {doneTasks}/{totalTasks} tasks ({overallPct}%)
-                </Badge>
+          <Card className="no-print">
+            <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-xl font-semibold">{roadmap.title}</h2>
+                  <Badge variant="secondary">
+                    {roadmap.hoursPerWeek}h/wk × {roadmap.weeks} wks
+                  </Badge>
+                  <Badge variant="success">
+                    {doneTasks}/{totalTasks} tasks ({overallPct}%)
+                  </Badge>
+                </div>
+                {roadmap.data?.summary && (
+                  <p className="text-xs text-[var(--muted-foreground)]">
+                    {roadmap.data.summary}
+                  </p>
+                )}
+                {roadmap.changesExplanation && (
+                  <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-medium text-[var(--accent-foreground)]">
+                    <Zap className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
+                    Adapted: {roadmap.changesExplanation}
+                  </p>
+                )}
+                {adaptationTrigger?.shouldAdapt && !isReadOnly && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                    <AlertTriangle className="h-3.5 w-3.5 text-[var(--primary)]" />
+                    Adaptation suggested: {adaptationTrigger.reasons.join("; ")}.
+                  </p>
+                )}
               </div>
-              {roadmap.data?.summary && (
-                <p className="text-xs text-[var(--muted-foreground)]">
-                  {roadmap.data.summary}
-                </p>
-              )}
-              {roadmap.changesExplanation && (
-                <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-medium text-[var(--accent-foreground)]">
-                  <Zap className="h-3.5 w-3.5 shrink-0" />
-                  Adapted: {roadmap.changesExplanation}
-                </p>
-              )}
-              {adaptationTrigger?.shouldAdapt && !isReadOnly && (
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
-                  <AlertTriangle className="h-3.5 w-3.5" />
-                  Adaptation suggested: {adaptationTrigger.reasons.join("; ")}.
-                </p>
-              )}
-            </div>
 
-            {!isReadOnly && (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={adapting}
-                  onClick={() => handleAdapt("ahead")}
-                >
-                  I&apos;m ahead
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={adapting}
-                  onClick={() => handleAdapt("behind")}
-                >
-                  I need more time
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={adapting}
-                  onClick={() => handleAdapt("rebalance")}
-                >
-                  {adapting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>Adapt my plan</span>
-                </Button>
-              </div>
-            )}
-          </div>
+              {!isReadOnly && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={adapting}
+                    onClick={() => handleAdapt("ahead")}
+                  >
+                    I&apos;m ahead
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={adapting}
+                    onClick={() => handleAdapt("behind")}
+                  >
+                    I need more time
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={adapting}
+                    onClick={() => handleAdapt("rebalance")}
+                  >
+                    {adapting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    <span>Adapt my plan</span>
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {deferredSkills.length > 0 && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4 text-xs text-[var(--foreground)]">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
               <div>
                 <strong>Deferred to stay within your {roadmap.hoursPerWeek * roadmap.weeks}h budget:</strong>{" "}
                 {deferredSkills.join(", ")}. Extend your timeline or raise weekly hours anytime to pull them back in.
@@ -515,19 +517,16 @@ export default function RoadmapPage() {
                 Versions:
               </span>
               {versions.map((v) => (
-                <button
+                <Button
                   key={v.id}
                   type="button"
+                  size="sm"
+                  variant={roadmap.id === v.id ? "default" : "outline"}
                   onClick={() => loadVersion(v.id)}
-                  className={cn(
-                    "rounded-full border px-3 py-1 font-medium cursor-pointer",
-                    roadmap.id === v.id
-                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                      : "border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]"
-                  )}
+                  className="rounded-full"
                 >
                   v{v.version} {v.active ? "(Active)" : "(Read-only)"} • {v.tasksDone}/{v.tasksTotal}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -535,9 +534,9 @@ export default function RoadmapPage() {
           {/* Gantt-style Phase Overview Bar */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Phase Timeline Overview</CardTitle>
+              <CardTitle>Phase Timeline Overview</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {phases.map((phase) => {
                 const phaseTasks = tasks.filter(
                   (t) =>
@@ -553,7 +552,7 @@ export default function RoadmapPage() {
                 return (
                   <div
                     key={`${phase.name}-${phase.weekStart}`}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/40 p-3.5"
+                    className="rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4"
                   >
                     <div className="flex items-center justify-between text-xs">
                       <Badge variant="outline">
@@ -575,7 +574,7 @@ export default function RoadmapPage() {
           </Card>
 
           {/* Collapsible Weekly Accordions */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             {Array.from({ length: roadmap.weeks }, (_, idx) => idx + 1).map(
               (weekNum) => {
                 const weekTasks = tasks.filter((t) => t.weekNumber === weekNum);
@@ -595,9 +594,7 @@ export default function RoadmapPage() {
                 return (
                   <Card
                     key={weekNum}
-                    className={cn(
-                      allWeekDone && "border-emerald-500/40 bg-emerald-500/[0.03]"
-                    )}
+                    className={cn(allWeekDone && "border-[var(--primary)]")}
                   >
                     <button
                       type="button"
@@ -607,13 +604,13 @@ export default function RoadmapPage() {
                           [weekNum]: !prev[weekNum],
                         }))
                       }
-                      className="flex w-full items-center justify-between gap-3 p-4 text-left cursor-pointer sm:px-6"
+                      className="flex w-full items-center justify-between gap-3 p-5 text-left cursor-pointer sm:px-6"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
                         <Badge variant={allWeekDone ? "success" : "primary"}>
                           Week {weekNum}
                         </Badge>
-                        <span className="font-semibold">
+                        <span className="text-sm font-semibold">
                           {weekMeta?.focus ?? `Week ${weekNum} Study Plan`}
                         </span>
                         <span className="text-xs text-[var(--muted-foreground)]">
@@ -629,16 +626,16 @@ export default function RoadmapPage() {
                     </button>
 
                     {isOpen && (
-                      <CardContent className="space-y-3 border-t border-[var(--border)] pt-4">
+                      <CardContent className="space-y-3 border-t border-[var(--border)] pt-5">
                         {weekTasks.map((task, tIdx) => {
                           const Icon = TASK_TYPE_ICON[task.type] ?? BookOpen;
                           return (
                             <div
                               key={task.id}
                               className={cn(
-                                "rounded-xl border border-[var(--border)] p-3.5 transition-colors",
-                                task.done && "bg-emerald-500/5 border-emerald-500/30",
-                                task.skipped && "opacity-55"
+                                "rounded-xl border border-[var(--border)] p-4",
+                                task.done && "border-[var(--primary)] bg-[var(--accent)]",
+                                task.skipped && "opacity-60"
                               )}
                             >
                               <div className="flex items-start gap-3">
@@ -652,7 +649,7 @@ export default function RoadmapPage() {
                                   aria-label={`Mark ${task.title} ${task.done ? "incomplete" : "complete"}`}
                                 >
                                   {task.done ? (
-                                    <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                                    <CheckCircle2 className="h-5 w-5 text-[var(--primary)]" />
                                   ) : (
                                     <Circle className="h-5 w-5 text-[var(--muted-foreground)]" />
                                   )}
@@ -684,41 +681,47 @@ export default function RoadmapPage() {
 
                                     {!isReadOnly && (
                                       <div className="no-print flex items-center gap-1">
-                                        <button
+                                        <Button
                                           type="button"
+                                          variant="ghost"
+                                          size="sm"
                                           disabled={tIdx === 0}
                                           onClick={() =>
                                             patchTask(task.id, { moveDirection: "up" })
                                           }
-                                          className="rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)] disabled:opacity-30"
+                                          className="h-7 w-7 p-0 text-[var(--muted-foreground)]"
                                           aria-label="Move task up"
                                         >
                                           <ArrowUp className="h-3.5 w-3.5" />
-                                        </button>
-                                        <button
+                                        </Button>
+                                        <Button
                                           type="button"
+                                          variant="ghost"
+                                          size="sm"
                                           disabled={tIdx === weekTasks.length - 1}
                                           onClick={() =>
                                             patchTask(task.id, { moveDirection: "down" })
                                           }
-                                          className="rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)] disabled:opacity-30"
+                                          className="h-7 w-7 p-0 text-[var(--muted-foreground)]"
                                           aria-label="Move task down"
                                         >
                                           <ArrowDown className="h-3.5 w-3.5" />
-                                        </button>
+                                        </Button>
                                         {!task.skipped && (
-                                          <button
+                                          <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="sm"
                                             onClick={() => {
                                               setSkipTaskModal(task);
                                               setSkipReason("");
                                             }}
-                                            className="rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+                                            className="h-7 w-7 p-0 text-[var(--muted-foreground)]"
                                             aria-label="Skip task"
                                             title="Skip task with reason"
                                           >
                                             <SkipForward className="h-3.5 w-3.5" />
-                                          </button>
+                                          </Button>
                                         )}
                                       </div>
                                     )}
@@ -731,7 +734,7 @@ export default function RoadmapPage() {
                                   )}
 
                                   {task.skipped && (
-                                    <p className="text-xs italic text-amber-600 dark:text-amber-400">
+                                    <p className="text-xs italic text-[var(--muted-foreground)]">
                                       Skipped: {task.skipReason || "Already familiar"}
                                     </p>
                                   )}
@@ -745,7 +748,7 @@ export default function RoadmapPage() {
                                             href={getResourceHref(res)}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--muted)]/50 px-2.5 py-1 text-xs font-medium text-[var(--primary)] hover:bg-[var(--accent)]"
+                                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--muted)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] hover:bg-[var(--accent)]"
                                           >
                                             <span>{res.title}</span>
                                             <ExternalLink className="h-3 w-3" />
@@ -761,15 +764,12 @@ export default function RoadmapPage() {
 
                         {/* Week Milestone Celebration Card */}
                         {weekMeta?.milestone && (
-                          <motion.div
-                            initial={false}
-                            animate={allWeekDone ? { scale: [1, 1.02, 1] } : {}}
-                            transition={{ duration: 0.4 }}
+                          <div
                             className={cn(
-                              "flex items-center justify-between gap-3 rounded-xl border p-3.5",
+                              "flex items-center justify-between gap-3 rounded-xl border p-4",
                               allWeekDone
-                                ? "border-emerald-500/40 bg-emerald-500/15"
-                                : "border-dashed border-[var(--border)] bg-[var(--muted)]/30"
+                                ? "border-[var(--primary)] bg-[var(--accent)]"
+                                : "border-dashed border-[var(--border)] bg-[var(--muted)]"
                             )}
                           >
                             <div className="flex items-center gap-2.5">
@@ -777,7 +777,7 @@ export default function RoadmapPage() {
                                 className={cn(
                                   "h-5 w-5 shrink-0",
                                   allWeekDone
-                                    ? "text-emerald-500"
+                                    ? "text-[var(--primary)]"
                                     : "text-[var(--muted-foreground)]"
                                 )}
                               />
@@ -793,7 +793,7 @@ export default function RoadmapPage() {
                             {allWeekDone && (
                               <Badge variant="success">Completed!</Badge>
                             )}
-                          </motion.div>
+                          </div>
                         )}
                       </CardContent>
                     )}
@@ -811,7 +811,7 @@ export default function RoadmapPage() {
         onOpenChange={(open) => !open && setSkipTaskModal(null)}
       >
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Skip Roadmap Task</h3>
+          <h3 className="text-xl font-semibold">Skip Roadmap Task</h3>
           <p className="text-sm text-[var(--muted-foreground)]">
             Why are you skipping <strong>{skipTaskModal?.title}</strong>? (Helps AI adaptation balance your plan.)
           </p>

@@ -54,19 +54,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-xl border bg-[var(--card)] p-3.5 shadow-lg transition-all",
-              item.type === "error" && "border-red-500/40",
-              item.type === "success" && "border-emerald-500/40"
+              "pointer-events-auto flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4",
+              item.type === "error" && "border-[var(--foreground)]/40"
             )}
           >
             {item.type === "success" && (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
             )}
             {item.type === "error" && (
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--foreground)]" />
             )}
             {item.type === "info" && (
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
             )}
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-[var(--foreground)]">
@@ -81,7 +80,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => dismiss(item.id)}
-              className="rounded-md p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+              className="rounded-md p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)] cursor-pointer"
               aria-label="Close notification"
             >
               <X className="h-4 w-4" />
