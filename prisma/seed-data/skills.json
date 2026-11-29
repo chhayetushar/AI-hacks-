@@ -1,0 +1,1072 @@
+[
+  {
+    "name": "Python",
+    "slug": "python",
+    "category": "Languages",
+    "description": "Core Python syntax, functions, OOP, virtual environments, and standard library.",
+    "aliases": ["py", "python3"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Official Python Tutorial", "type": "docs", "urlOrQuery": "https://docs.python.org/3/tutorial/" },
+      { "title": "CS50P: Introduction to Programming with Python", "type": "course", "urlOrQuery": "https://cs50.harvard.edu/python/" },
+      { "title": "Kaggle Learn: Python", "type": "course", "urlOrQuery": "https://www.kaggle.com/learn/python" }
+    ]
+  },
+  {
+    "name": "JavaScript",
+    "slug": "javascript",
+    "category": "Languages",
+    "description": "ES6+, closures, async/await, promises, DOM manipulation, and browser event loops.",
+    "aliases": ["js", "ecmascript", "es6"],
+    "prerequisites": ["html"],
+    "resources": [
+      { "title": "MDN JavaScript Guide", "type": "docs", "urlOrQuery": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" },
+      { "title": "freeCodeCamp JavaScript Algorithms & Data Structures", "type": "course", "urlOrQuery": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/" }
+    ]
+  },
+  {
+    "name": "TypeScript",
+    "slug": "typescript",
+    "category": "Languages",
+    "description": "Static typing, generics, discriminated unions, type narrowing, and tsconfig.",
+    "aliases": ["ts"],
+    "prerequisites": ["javascript"],
+    "resources": [
+      { "title": "TypeScript Handbook", "type": "docs", "urlOrQuery": "https://www.typescriptlang.org/docs/handbook/intro.html" },
+      { "title": "TypeScript for JavaScript Programmers", "type": "search", "urlOrQuery": "TypeScript handbook generics narrowing tutorial" }
+    ]
+  },
+  {
+    "name": "Java",
+    "slug": "java",
+    "category": "Languages",
+    "description": "Object-oriented programming, collections framework, streams, and JVM fundamentals.",
+    "aliases": ["jvm", "jdk"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Dev.java Official Tutorials", "type": "docs", "urlOrQuery": "https://dev.java/learn/" },
+      { "title": "Java OOP and Collections Practice", "type": "search", "urlOrQuery": "Java collections framework streams tutorial free" }
+    ]
+  },
+  {
+    "name": "C++",
+    "slug": "cpp",
+    "category": "Languages",
+    "description": "Memory management, pointers, STL containers, and competitive programming basics.",
+    "aliases": ["cplusplus", "stl"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "cppreference Language Reference", "type": "docs", "urlOrQuery": "https://en.cppreference.com/w/cpp" },
+      { "title": "Learn C++ STL & Pointers", "type": "search", "urlOrQuery": "learncpp.com modern C++ tutorial" }
+    ]
+  },
+  {
+    "name": "C",
+    "slug": "c",
+    "category": "Languages",
+    "description": "Low-level memory, pointers, structs, bitwise operations, and systems foundations.",
+    "aliases": ["clang", "c-lang"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "CS50x Introduction to Computer Science", "type": "course", "urlOrQuery": "https://cs50.harvard.edu/x/" },
+      { "title": "C Pointers and Bitwise Operations", "type": "search", "urlOrQuery": "C programming pointers bitwise operations tutorial" }
+    ]
+  },
+  {
+    "name": "SQL",
+    "slug": "sql",
+    "category": "Languages",
+    "description": "Joins, aggregations, window functions, CTEs, subqueries, and indexing basics.",
+    "aliases": ["structured query language", "queries"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Kaggle Learn: Intro to SQL", "type": "course", "urlOrQuery": "https://www.kaggle.com/learn/intro-to-sql" },
+      { "title": "PostgreSQL SQL Tutorial", "type": "docs", "urlOrQuery": "https://www.postgresql.org/docs/current/tutorial.html" }
+    ]
+  },
+  {
+    "name": "Go",
+    "slug": "go",
+    "category": "Languages",
+    "description": "Goroutines, channels, interfaces, and building fast CLI/HTTP services in Go.",
+    "aliases": ["golang"],
+    "prerequisites": ["git-github"],
+    "resources": [
+      { "title": "A Tour of Go", "type": "docs", "urlOrQuery": "https://go.dev/tour/" },
+      { "title": "Go by Example", "type": "search", "urlOrQuery": "Go by Example goroutines http server" }
+    ]
+  },
+  {
+    "name": "Kotlin",
+    "slug": "kotlin",
+    "category": "Languages",
+    "description": "Null safety, coroutines, data classes, and modern Android development.",
+    "aliases": ["kt"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Kotlin Official Docs", "type": "docs", "urlOrQuery": "https://kotlinlang.org/docs/getting-started.html" },
+      { "title": "Android Basics with Compose", "type": "course", "urlOrQuery": "https://developer.android.com/courses" }
+    ]
+  },
+  {
+    "name": "Dart",
+    "slug": "dart",
+    "category": "Languages",
+    "description": "Sound null safety, futures, streams, and cross-platform Flutter syntax.",
+    "aliases": ["dartlang"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Dart Language Tour", "type": "docs", "urlOrQuery": "https://dart.dev/language" },
+      { "title": "Dart Async Programming", "type": "search", "urlOrQuery": "Dart futures streams async await tutorial" }
+    ]
+  },
+  {
+    "name": "Statistics",
+    "slug": "statistics",
+    "category": "AI & Data",
+    "description": "Probability distributions, hypothesis testing, p-values, confidence intervals, and Bayes theorem.",
+    "aliases": ["stats", "probability"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Khan Academy Statistics & Probability", "type": "course", "urlOrQuery": "https://www.khanacademy.org/math/statistics-probability" },
+      { "title": "StatQuest YouTube Channel", "type": "video", "urlOrQuery": "StatQuest statistics fundamentals probability distributions" }
+    ]
+  },
+  {
+    "name": "Linear Algebra",
+    "slug": "linear-algebra",
+    "category": "AI & Data",
+    "description": "Vectors, matrices, dot products, eigenvalues, SVD, and gradient geometry for ML.",
+    "aliases": ["vectors", "matrices", "math"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "3Blue1Brown Essence of Linear Algebra", "type": "video", "urlOrQuery": "3Blue1Brown Essence of Linear Algebra YouTube" },
+      { "title": "Khan Academy Linear Algebra", "type": "course", "urlOrQuery": "https://www.khanacademy.org/math/linear-algebra" }
+    ]
+  },
+  {
+    "name": "Pandas & NumPy",
+    "slug": "pandas-numpy",
+    "category": "AI & Data",
+    "description": "Vectorized array operations, DataFrames, cleaning missing values, merging, and groupby.",
+    "aliases": ["pandas", "numpy", "dataframes"],
+    "prerequisites": ["python"],
+    "resources": [
+      { "title": "Kaggle Learn: Pandas", "type": "course", "urlOrQuery": "https://www.kaggle.com/learn/pandas" },
+      { "title": "NumPy Official Quickstart", "type": "docs", "urlOrQuery": "https://numpy.org/doc/stable/user/quickstart.html" }
+    ]
+  },
+  {
+    "name": "Data Visualization",
+    "slug": "data-visualization",
+    "category": "AI & Data",
+    "description": "Exploratory charts, matplotlib, seaborn, storytelling with data, and avoiding misleading plots.",
+    "aliases": ["matplotlib", "seaborn", "dataviz"],
+    "prerequisites": ["pandas-numpy"],
+    "resources": [
+      { "title": "Kaggle Learn: Data Visualization", "type": "course", "urlOrQuery": "https://www.kaggle.com/learn/data-visualization" },
+      { "title": "Seaborn Official Tutorial", "type": "docs", "urlOrQuery": "https://seaborn.pydata.org/tutorial.html" }
+    ]
+  },
+  {
+    "name": "Machine Learning Fundamentals",
+    "slug": "machine-learning-fundamentals",
+    "category": "AI & Data",
+    "description": "Supervised vs unsupervised learning, bias-variance tradeoff, cross-validation, and feature engineering.",
+    "aliases": ["ml", "ml basics", "supervised learning"],
+    "prerequisites": ["python", "statistics", "pandas-numpy"],
+    "resources": [
+      { "title": "Kaggle Learn: Intro to Machine Learning", "type": "course", "urlOrQuery": "https://www.kaggle.com/learn/intro-to-machine-learning" },
+      { "title": "Google Machine Learning Crash Course", "type": "course", "urlOrQuery": "https://developers.google.com/machine-learning/crash-course" }
+    ]
+  },
+  {
+    "name": "scikit-learn",
+    "slug": "scikit-learn",
+    "category": "AI & Data",
+    "description": "Pipelines, ColumnTransformer, regression, tree ensembles, GridSearchCV, and preprocessing.",
+    "aliases": ["sklearn"],
+    "prerequisites": ["machine-learning-fundamentals"],
+    "resources": [
+      { "title": "scikit-learn User Guide", "type": "docs", "urlOrQuery": "https://scikit-learn.org/stable/user_guide.html" },
+      { "title": "scikit-learn Pipelines Tutorial", "type": "search", "urlOrQuery": "scikit-learn ColumnTransformer Pipeline tutorial" }
+    ]
+  },
+  {
+    "name": "Deep Learning Basics",
+    "slug": "deep-learning-basics",
+    "category": "AI & Data",
+    "description": "Neural networks, backpropagation, activation functions, regularization, CNNs, and transformers.",
+    "aliases": ["dl", "neural networks"],
+    "prerequisites": ["machine-learning-fundamentals", "linear-algebra"],
+    "resources": [
+      { "title": "fast.ai Practical Deep Learning", "type": "course", "urlOrQuery": "https://course.fast.ai/" },
+      { "title": "3Blue1Brown Neural Networks", "type": "video", "urlOrQuery": "3Blue1Brown Neural Networks series YouTube" }
+    ]
+  },
+  {
+    "name": "PyTorch",
+    "slug": "pytorch",
+    "category": "AI & Data",
+    "description": "Tensors, autograd, Dataset/DataLoader, training loops, and fine-tuning pretrained models.",
+    "aliases": ["torch"],
+    "prerequisites": ["deep-learning-basics"],
+    "resources": [
+      { "title": "PyTorch Official Tutorials", "type": "docs", "urlOrQuery": "https://pytorch.org/tutorials/" },
+      { "title": "PyTorch Training Loop Guide", "type": "search", "urlOrQuery": "PyTorch Dataset DataLoader training loop beginner" }
+    ]
+  },
+  {
+    "name": "NLP Basics",
+    "slug": "nlp-basics",
+    "category": "AI & Data",
+    "description": "Tokenization, embeddings, TF-IDF, sequence models, and Hugging Face text pipelines.",
+    "aliases": ["nlp", "natural language processing"],
+    "prerequisites": ["machine-learning-fundamentals"],
+    "resources": [
+      { "title": "Hugging Face NLP Course", "type": "course", "urlOrQuery": "https://huggingface.co/learn/nlp-course/" },
+      { "title": "Text Embeddings & Retrieval Guide", "type": "search", "urlOrQuery": "Hugging Face embeddings classification tutorial" }
+    ]
+  },
+  {
+    "name": "LLM & Prompt Engineering",
+    "slug": "llm-prompt-engineering",
+    "category": "AI & Data",
+    "description": "Structured JSON outputs, RAG fundamentals, tool calling, grounding, and prompt evaluation.",
+    "aliases": ["llm", "genai", "rag"],
+    "prerequisites": ["python", "rest-apis"],
+    "resources": [
+      { "title": "Google AI for Developers Docs", "type": "docs", "urlOrQuery": "https://ai.google.dev/docs" },
+      { "title": "Building RAG & Structured AI Apps", "type": "search", "urlOrQuery": "RAG retrieval augmented generation evaluation tutorial" }
+    ]
+  },
+  {
+    "name": "Model Evaluation",
+    "slug": "model-evaluation",
+    "category": "AI & Data",
+    "description": "Precision/recall, ROC-AUC, confusion matrices, RMSE/MAE, calibration, and error slicing.",
+    "aliases": ["metrics", "validation"],
+    "prerequisites": ["machine-learning-fundamentals"],
+    "resources": [
+      { "title": "scikit-learn Model Evaluation Docs", "type": "docs", "urlOrQuery": "https://scikit-learn.org/stable/modules/model_evaluation.html" },
+      { "title": "StatQuest ROC AUC & Confusion Matrix", "type": "video", "urlOrQuery": "StatQuest ROC AUC precision recall YouTube" }
+    ]
+  },
+  {
+    "name": "MLOps Basics",
+    "slug": "mlops-basics",
+    "category": "AI & Data",
+    "description": "Model serialization, FastAPI inference serving, experiment tracking, and drift checks.",
+    "aliases": ["mlops", "model deployment"],
+    "prerequisites": ["scikit-learn", "git-github", "docker"],
+    "resources": [
+      { "title": "Made With ML MLOps Guide", "type": "course", "urlOrQuery": "https://madewithml.com/" },
+      { "title": "Serving ML Models with FastAPI & Docker", "type": "search", "urlOrQuery": "FastAPI scikit-learn Docker deployment tutorial" }
+    ]
+  },
+  {
+    "name": "Excel & Spreadsheets",
+    "slug": "excel-spreadsheets",
+    "category": "AI & Data",
+    "description": "Pivot tables, XLOOKUP, conditional formatting, cleaning formulas, and KPI dashboards.",
+    "aliases": ["excel", "google sheets"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Microsoft Excel Help & Learning", "type": "docs", "urlOrQuery": "https://support.microsoft.com/en-us/excel" },
+      { "title": "Excel Pivot Tables & XLOOKUP for Data Analysts", "type": "search", "urlOrQuery": "Excel pivot tables XLOOKUP data analysis tutorial" }
+    ]
+  },
+  {
+    "name": "BI Dashboards (Power BI / Tableau)",
+    "slug": "powerbi-tableau",
+    "category": "AI & Data",
+    "description": "Data modeling, calculated measures (DAX), interactive filters, and executive KPI reporting.",
+    "aliases": ["power bi", "tableau", "bi"],
+    "prerequisites": ["sql", "data-visualization"],
+    "resources": [
+      { "title": "Microsoft Learn Power BI", "type": "docs", "urlOrQuery": "https://learn.microsoft.com/en-us/power-bi/" },
+      { "title": "Tableau Public Resources", "type": "docs", "urlOrQuery": "https://public.tableau.com/app/learn/how-to-videos" }
+    ]
+  },
+  {
+    "name": "HTML",
+    "slug": "html",
+    "category": "Frontend",
+    "description": "Semantic HTML5 elements, forms, landmarks, metadata, and document structure.",
+    "aliases": ["html5"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "MDN HTML Guide", "type": "docs", "urlOrQuery": "https://developer.mozilla.org/en-US/docs/Web/HTML" },
+      { "title": "freeCodeCamp Responsive Web Design", "type": "course", "urlOrQuery": "https://www.freecodecamp.org/learn/2022/responsive-web-design/" }
+    ]
+  },
+  {
+    "name": "CSS",
+    "slug": "css",
+    "category": "Frontend",
+    "description": "Flexbox, CSS Grid, custom properties, cascade/specificity, and animations.",
+    "aliases": ["css3", "flexbox", "grid"],
+    "prerequisites": ["html"],
+    "resources": [
+      { "title": "MDN CSS Layout & Guides", "type": "docs", "urlOrQuery": "https://developer.mozilla.org/en-US/docs/Web/CSS" },
+      { "title": "web.dev Learn CSS", "type": "course", "urlOrQuery": "https://web.dev/learn/css" }
+    ]
+  },
+  {
+    "name": "Tailwind CSS",
+    "slug": "tailwind-css",
+    "category": "Frontend",
+    "description": "Utility-first styling, responsive breakpoints, dark mode tokens, and component composition.",
+    "aliases": ["tailwind"],
+    "prerequisites": ["css"],
+    "resources": [
+      { "title": "Tailwind CSS Official Docs", "type": "docs", "urlOrQuery": "https://tailwindcss.com/docs" },
+      { "title": "Tailwind CSS Responsive Layout Guide", "type": "search", "urlOrQuery": "Tailwind CSS responsive grid dark mode tutorial" }
+    ]
+  },
+  {
+    "name": "React",
+    "slug": "react",
+    "category": "Frontend",
+    "description": "Components, props, hooks (useState, useEffect, useMemo), lifting state, and composition.",
+    "aliases": ["reactjs"],
+    "prerequisites": ["javascript", "html", "css"],
+    "resources": [
+      { "title": "React Official Learn Docs", "type": "docs", "urlOrQuery": "https://react.dev/learn" },
+      { "title": "freeCodeCamp Front End Libraries", "type": "course", "urlOrQuery": "https://www.freecodecamp.org/learn/front-end-development-libraries/" }
+    ]
+  },
+  {
+    "name": "Next.js",
+    "slug": "nextjs",
+    "category": "Frontend",
+    "description": "App Router, Server vs Client Components, route handlers, caching, and metadata.",
+    "aliases": ["next"],
+    "prerequisites": ["react", "typescript"],
+    "resources": [
+      { "title": "Next.js Official Learn Course", "type": "course", "urlOrQuery": "https://nextjs.org/learn" },
+      { "title": "Next.js App Router Docs", "type": "docs", "urlOrQuery": "https://nextjs.org/docs" }
+    ]
+  },
+  {
+    "name": "State Management",
+    "slug": "state-management",
+    "category": "Frontend",
+    "description": "Server state (TanStack Query), React Context, Zustand, URL state, and optimistic updates.",
+    "aliases": ["tanstack query", "redux", "zustand"],
+    "prerequisites": ["react"],
+    "resources": [
+      { "title": "TanStack Query Docs", "type": "docs", "urlOrQuery": "https://tanstack.com/query/latest" },
+      { "title": "React Managing State", "type": "docs", "urlOrQuery": "https://react.dev/learn/managing-state" }
+    ]
+  },
+  {
+    "name": "Web Accessibility",
+    "slug": "web-accessibility",
+    "category": "Frontend",
+    "description": "ARIA roles, keyboard navigation, color contrast AA/AAA, and screen reader testing.",
+    "aliases": ["a11y", "aria"],
+    "prerequisites": ["html", "css"],
+    "resources": [
+      { "title": "web.dev Learn Accessibility", "type": "course", "urlOrQuery": "https://web.dev/learn/accessibility" },
+      { "title": "MDN Accessibility Guide", "type": "docs", "urlOrQuery": "https://developer.mozilla.org/en-US/docs/Web/Accessibility" }
+    ]
+  },
+  {
+    "name": "Responsive Design",
+    "slug": "responsive-design",
+    "category": "Frontend",
+    "description": "Mobile-first breakpoints, fluid typography, touch targets, and overflow prevention.",
+    "aliases": ["mobile first"],
+    "prerequisites": ["css"],
+    "resources": [
+      { "title": "web.dev Responsive Design", "type": "course", "urlOrQuery": "https://web.dev/learn/design" },
+      { "title": "MDN Responsive Design", "type": "docs", "urlOrQuery": "https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design" }
+    ]
+  },
+  {
+    "name": "Browser DevTools",
+    "slug": "browser-devtools",
+    "category": "Frontend",
+    "description": "Network inspection, DOM debugging, performance flamegraphs, and storage inspection.",
+    "aliases": ["devtools", "chrome devtools"],
+    "prerequisites": ["javascript"],
+    "resources": [
+      { "title": "Chrome DevTools Official Docs", "type": "docs", "urlOrQuery": "https://developer.chrome.com/docs/devtools" },
+      { "title": "Debugging Network & Performance in DevTools", "type": "search", "urlOrQuery": "Chrome DevTools network performance profiling guide" }
+    ]
+  },
+  {
+    "name": "Frontend Performance",
+    "slug": "frontend-performance",
+    "category": "Frontend",
+    "description": "Core Web Vitals (LCP, INP, CLS), code splitting, image optimization, and bundle analysis.",
+    "aliases": ["web vitals", "lighthouse"],
+    "prerequisites": ["react", "browser-devtools"],
+    "resources": [
+      { "title": "web.dev Learn Performance", "type": "course", "urlOrQuery": "https://web.dev/learn/performance" },
+      { "title": "Core Web Vitals Guide", "type": "docs", "urlOrQuery": "https://web.dev/explore/learn-core-web-vitals" }
+    ]
+  },
+  {
+    "name": "GraphQL & API Clients",
+    "slug": "graphql-client",
+    "category": "Frontend",
+    "description": "Fetching typed APIs, error/loading boundaries, GraphQL queries, and pagination.",
+    "aliases": ["graphql", "fetch"],
+    "prerequisites": ["javascript", "rest-apis"],
+    "resources": [
+      { "title": "GraphQL Official Learn", "type": "docs", "urlOrQuery": "https://graphql.org/learn/" },
+      { "title": "MDN Using the Fetch API", "type": "docs", "urlOrQuery": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" }
+    ]
+  },
+  {
+    "name": "Frontend Testing",
+    "slug": "testing-frontend",
+    "category": "Frontend",
+    "description": "Component testing with Testing Library, mocking APIs, and E2E user journeys.",
+    "aliases": ["vitest", "react testing library"],
+    "prerequisites": ["react", "testing-basics"],
+    "resources": [
+      { "title": "Testing Library Docs", "type": "docs", "urlOrQuery": "https://testing-library.com/docs/" },
+      { "title": "Vitest Official Guide", "type": "docs", "urlOrQuery": "https://vitest.dev/guide/" }
+    ]
+  },
+  {
+    "name": "Node.js",
+    "slug": "nodejs",
+    "category": "Backend & APIs",
+    "description": "Event loop, streams, file system, async patterns, and building backend services.",
+    "aliases": ["node"],
+    "prerequisites": ["javascript"],
+    "resources": [
+      { "title": "Node.js Official Learn", "type": "docs", "urlOrQuery": "https://nodejs.org/en/learn" },
+      { "title": "freeCodeCamp Back End Development and APIs", "type": "course", "urlOrQuery": "https://www.freecodecamp.org/learn/back-end-development-and-apis/" }
+    ]
+  },
+  {
+    "name": "Express / Fastify",
+    "slug": "express-fastify",
+    "category": "Backend & APIs",
+    "description": "Routing, middleware pipelines, error handling, validation, and structured HTTP servers.",
+    "aliases": ["express", "fastify"],
+    "prerequisites": ["nodejs"],
+    "resources": [
+      { "title": "Express Official Guide", "type": "docs", "urlOrQuery": "https://expressjs.com/en/guide/routing.html" },
+      { "title": "Fastify Getting Started", "type": "docs", "urlOrQuery": "https://fastify.dev/docs/latest/Guides/Getting-Started/" }
+    ]
+  },
+  {
+    "name": "REST APIs",
+    "slug": "rest-apis",
+    "category": "Backend & APIs",
+    "description": "HTTP methods, status codes, pagination, schema validation, OpenAPI, and idempotency.",
+    "aliases": ["rest", "http apis"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "MDN HTTP Overview", "type": "docs", "urlOrQuery": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview" },
+      { "title": "REST API Best Practices", "type": "search", "urlOrQuery": "REST API design pagination status codes best practices" }
+    ]
+  },
+  {
+    "name": "Authentication & Security",
+    "slug": "authentication-security",
+    "category": "Backend & APIs",
+    "description": "Password hashing (bcrypt/argon2), JWT/sessions, httpOnly cookies, RBAC, and CORS/CSRF.",
+    "aliases": ["auth", "jwt", "oauth"],
+    "prerequisites": ["rest-apis"],
+    "resources": [
+      { "title": "OWASP Authentication Cheat Sheet", "type": "docs", "urlOrQuery": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" },
+      { "title": "JWT & HttpOnly Cookie Auth Guide", "type": "search", "urlOrQuery": "httpOnly cookie JWT authentication security best practices" }
+    ]
+  },
+  {
+    "name": "FastAPI",
+    "slug": "fastapi",
+    "category": "Backend & APIs",
+    "description": "Pydantic validation, dependency injection, async endpoints, and auto OpenAPI docs in Python.",
+    "aliases": ["python api"],
+    "prerequisites": ["python", "rest-apis"],
+    "resources": [
+      { "title": "FastAPI Official Tutorial", "type": "docs", "urlOrQuery": "https://fastapi.tiangolo.com/tutorial/" },
+      { "title": "FastAPI + SQLAlchemy Project Guide", "type": "search", "urlOrQuery": "FastAPI Pydantic database CRUD tutorial" }
+    ]
+  },
+  {
+    "name": "Spring Boot",
+    "slug": "spring-boot",
+    "category": "Backend & APIs",
+    "description": "Dependency injection, Spring Web controllers, JPA repositories, and enterprise REST services.",
+    "aliases": ["spring"],
+    "prerequisites": ["java", "rest-apis"],
+    "resources": [
+      { "title": "Spring Boot Official Guides", "type": "docs", "urlOrQuery": "https://spring.io/guides" },
+      { "title": "Building a RESTful Web Service in Spring", "type": "search", "urlOrQuery": "Spring Boot REST API JPA tutorial" }
+    ]
+  },
+  {
+    "name": "Microservices Basics",
+    "slug": "microservices-basics",
+    "category": "Backend & APIs",
+    "description": "Service boundaries, async queues, retries/circuit breakers, and API gateways.",
+    "aliases": ["distributed systems", "queues"],
+    "prerequisites": ["rest-apis", "docker"],
+    "resources": [
+      { "title": "System Design & Microservices Primer", "type": "search", "urlOrQuery": "microservices patterns message queues circuit breaker guide" }
+    ]
+  },
+  {
+    "name": "WebSockets & Real-Time",
+    "slug": "websockets",
+    "category": "Backend & APIs",
+    "description": "Full-duplex connections, Server-Sent Events (SSE), pub/sub, and live updates.",
+    "aliases": ["sse", "realtime"],
+    "prerequisites": ["rest-apis"],
+    "resources": [
+      { "title": "MDN WebSockets API", "type": "docs", "urlOrQuery": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API" },
+      { "title": "Server-Sent Events vs WebSockets", "type": "search", "urlOrQuery": "MDN Server-Sent Events EventSource tutorial" }
+    ]
+  },
+  {
+    "name": "Caching & Redis",
+    "slug": "caching-redis",
+    "category": "Backend & APIs",
+    "description": "Cache-aside pattern, TTL eviction, rate limiting counters, and session stores.",
+    "aliases": ["redis", "caching"],
+    "prerequisites": ["rest-apis"],
+    "resources": [
+      { "title": "Redis University / Docs", "type": "docs", "urlOrQuery": "https://redis.io/docs/latest/" },
+      { "title": "HTTP & Application Caching Patterns", "type": "search", "urlOrQuery": "Redis cache-aside rate limiting sliding window tutorial" }
+    ]
+  },
+  {
+    "name": "Backend Testing",
+    "slug": "backend-testing",
+    "category": "Backend & APIs",
+    "description": "Unit + integration tests for route handlers, test databases, and contract assertions.",
+    "aliases": ["integration testing"],
+    "prerequisites": ["rest-apis", "testing-basics"],
+    "resources": [
+      { "title": "Supertest & Integration Testing Guide", "type": "search", "urlOrQuery": "API integration testing Vitest Supertest tutorial" }
+    ]
+  },
+  {
+    "name": "PostgreSQL",
+    "slug": "postgresql",
+    "category": "Databases",
+    "description": "Relational schemas, B-tree indexes, EXPLAIN ANALYZE, transactions, and ACID guarantees.",
+    "aliases": ["postgres", "rdbms"],
+    "prerequisites": ["sql"],
+    "resources": [
+      { "title": "PostgreSQL Official Docs", "type": "docs", "urlOrQuery": "https://www.postgresql.org/docs/current/index.html" },
+      { "title": "PostgreSQL Indexing & Query Plans", "type": "search", "urlOrQuery": "PostgreSQL EXPLAIN ANALYZE indexing tutorial" }
+    ]
+  },
+  {
+    "name": "MongoDB",
+    "slug": "mongodb",
+    "category": "Databases",
+    "description": "Document modeling, embedding vs referencing, aggregation pipelines, and indexes.",
+    "aliases": ["mongo"],
+    "prerequisites": ["nosql-basics"],
+    "resources": [
+      { "title": "MongoDB University Free Courses", "type": "course", "urlOrQuery": "https://learn.mongodb.com/" },
+      { "title": "MongoDB Aggregation Framework", "type": "docs", "urlOrQuery": "https://www.mongodb.com/docs/manual/aggregation/" }
+    ]
+  },
+  {
+    "name": "Database Design",
+    "slug": "database-design",
+    "category": "Databases",
+    "description": "Normalization (1NF-3NF), ER modeling, foreign keys, and schema evolution.",
+    "aliases": ["er modeling", "schema design"],
+    "prerequisites": ["sql"],
+    "resources": [
+      { "title": "Database Normalization & ER Modeling", "type": "search", "urlOrQuery": "relational database design normalization ER diagram tutorial" }
+    ]
+  },
+  {
+    "name": "Prisma ORM",
+    "slug": "prisma-orm",
+    "category": "Databases",
+    "description": "Typed schemas, migrations, relations, transactions, and query optimization.",
+    "aliases": ["prisma", "orm"],
+    "prerequisites": ["typescript", "sql"],
+    "resources": [
+      { "title": "Prisma Official Docs", "type": "docs", "urlOrQuery": "https://www.prisma.io/docs" }
+    ]
+  },
+  {
+    "name": "Data Warehousing",
+    "slug": "data-warehousing",
+    "category": "Databases",
+    "description": "Star/snowflake schemas, OLAP vs OLTP, partitioning, BigQuery/Snowflake basics.",
+    "aliases": ["olap", "bigquery", "snowflake"],
+    "prerequisites": ["sql"],
+    "resources": [
+      { "title": "Dimensional Modeling & Star Schema Guide", "type": "search", "urlOrQuery": "data warehouse star schema OLAP vs OLTP tutorial" }
+    ]
+  },
+  {
+    "name": "ETL & Data Pipelines",
+    "slug": "etl-pipelines",
+    "category": "Databases",
+    "description": "Extracting, transforming, validating, and scheduling batch data workflows.",
+    "aliases": ["etl", "dbt", "airflow"],
+    "prerequisites": ["python", "sql"],
+    "resources": [
+      { "title": "dbt Learn Fundamentals", "type": "course", "urlOrQuery": "https://courses.getdbt.com/" },
+      { "title": "Python ETL Pipeline Architecture", "type": "search", "urlOrQuery": "Python SQL ETL pipeline data quality tutorial" }
+    ]
+  },
+  {
+    "name": "NoSQL Basics",
+    "slug": "nosql-basics",
+    "category": "Databases",
+    "description": "Key-value, document, and wide-column trade-offs and eventual consistency.",
+    "aliases": ["nosql"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "SQL vs NoSQL Data Modeling", "type": "search", "urlOrQuery": "NoSQL database types SQL vs NoSQL trade-offs" }
+    ]
+  },
+  {
+    "name": "Linux & CLI",
+    "slug": "linux-cli",
+    "category": "DevOps & Cloud",
+    "description": "File permissions, processes, systemd, SSH, pipes, grep/awk, and troubleshooting.",
+    "aliases": ["linux", "bash", "terminal"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Linux Journey", "type": "course", "urlOrQuery": "https://linuxjourney.com/" },
+      { "title": "Missing Semester: Shell Tools", "type": "course", "urlOrQuery": "https://missing.csail.mit.edu/" }
+    ]
+  },
+  {
+    "name": "Git & GitHub",
+    "slug": "git-github",
+    "category": "DevOps & Cloud",
+    "description": "Branching, rebasing, pull requests, merge conflict resolution, and clean commit hygiene.",
+    "aliases": ["git", "github", "version control"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Pro Git Book (Free)", "type": "docs", "urlOrQuery": "https://git-scm.com/book/en/v2" },
+      { "title": "GitHub Skills Interactive Courses", "type": "course", "urlOrQuery": "https://skills.github.com/" }
+    ]
+  },
+  {
+    "name": "Docker",
+    "slug": "docker",
+    "category": "DevOps & Cloud",
+    "description": "Dockerfiles, multi-stage builds, container networking, volumes, and Docker Compose.",
+    "aliases": ["containers", "docker-compose"],
+    "prerequisites": ["linux-cli"],
+    "resources": [
+      { "title": "Docker Official Getting Started", "type": "docs", "urlOrQuery": "https://docs.docker.com/get-started/" },
+      { "title": "Multi-stage Dockerfiles Guide", "type": "search", "urlOrQuery": "Docker multi-stage build docker compose tutorial" }
+    ]
+  },
+  {
+    "name": "Kubernetes",
+    "slug": "kubernetes",
+    "category": "DevOps & Cloud",
+    "description": "Pods, Deployments, Services, Ingress, ConfigMaps, and cluster troubleshooting.",
+    "aliases": ["k8s"],
+    "prerequisites": ["docker", "networking-basics"],
+    "resources": [
+      { "title": "Kubernetes Official Tutorials", "type": "docs", "urlOrQuery": "https://kubernetes.io/docs/tutorials/" },
+      { "title": "Kubernetes Basics Interactive", "type": "course", "urlOrQuery": "https://kubernetes.io/docs/tutorials/kubernetes-basics/" }
+    ]
+  },
+  {
+    "name": "CI/CD Pipelines",
+    "slug": "ci-cd",
+    "category": "DevOps & Cloud",
+    "description": "Automated lint, test, build, and deployment workflows with GitHub Actions.",
+    "aliases": ["github actions", "cicd"],
+    "prerequisites": ["git-github"],
+    "resources": [
+      { "title": "GitHub Actions Official Docs", "type": "docs", "urlOrQuery": "https://docs.github.com/en/actions" },
+      { "title": "CI/CD Pipeline Best Practices", "type": "search", "urlOrQuery": "GitHub Actions CI CD test build deploy workflow" }
+    ]
+  },
+  {
+    "name": "AWS Fundamentals",
+    "slug": "aws-fundamentals",
+    "category": "DevOps & Cloud",
+    "description": "IAM least privilege, EC2, S3, RDS, VPC subnets, Lambda, and billing alerts.",
+    "aliases": ["aws", "cloud"],
+    "prerequisites": ["networking-basics", "linux-cli"],
+    "resources": [
+      { "title": "AWS Skill Builder Free Tier", "type": "course", "urlOrQuery": "https://skillbuilder.aws/" },
+      { "title": "AWS Cloud Practitioner Essentials", "type": "search", "urlOrQuery": "AWS IAM S3 EC2 VPC fundamentals free course" }
+    ]
+  },
+  {
+    "name": "Cloud Deployment",
+    "slug": "cloud-deployment",
+    "category": "DevOps & Cloud",
+    "description": "Deploying web apps with env vars, HTTPS, DNS, preview environments, and rollbacks.",
+    "aliases": ["vercel", "deployment", "hosting"],
+    "prerequisites": ["git-github"],
+    "resources": [
+      { "title": "Vercel Deployment Docs", "type": "docs", "urlOrQuery": "https://vercel.com/docs" },
+      { "title": "Production Deployment Checklist", "type": "search", "urlOrQuery": "deploy full stack app environment variables HTTPS DNS" }
+    ]
+  },
+  {
+    "name": "Terraform & IaC",
+    "slug": "terraform-iac",
+    "category": "DevOps & Cloud",
+    "description": "Declarative infrastructure, state files, modules, and drift detection.",
+    "aliases": ["terraform", "iac"],
+    "prerequisites": ["aws-fundamentals"],
+    "resources": [
+      { "title": "HashiCorp Terraform Tutorials", "type": "docs", "urlOrQuery": "https://developer.hashicorp.com/terraform/tutorials" }
+    ]
+  },
+  {
+    "name": "Monitoring & Logging",
+    "slug": "monitoring-logging",
+    "category": "DevOps & Cloud",
+    "description": "Structured logs, Prometheus metrics, Grafana dashboards, SLIs/SLOs, and alerting.",
+    "aliases": ["observability", "prometheus", "grafana"],
+    "prerequisites": ["linux-cli", "docker"],
+    "resources": [
+      { "title": "OpenTelemetry Docs", "type": "docs", "urlOrQuery": "https://opentelemetry.io/docs/" },
+      { "title": "Prometheus & Grafana Basics", "type": "search", "urlOrQuery": "Prometheus Grafana observability metrics logs tutorial" }
+    ]
+  },
+  {
+    "name": "Networking Basics",
+    "slug": "networking-basics",
+    "category": "DevOps & Cloud",
+    "description": "TCP/IP, DNS, HTTP/TLS, ports, subnets, firewalls, and load balancers.",
+    "aliases": ["tcp/ip", "dns", "http"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Cloudflare Learning Center: What is DNS / TLS?", "type": "docs", "urlOrQuery": "https://www.cloudflare.com/learning/" },
+      { "title": "Computer Networking Fundamentals", "type": "search", "urlOrQuery": "TCP IP DNS TLS subnets load balancer explained" }
+    ]
+  },
+  {
+    "name": "Shell Scripting",
+    "slug": "shell-scripting",
+    "category": "DevOps & Cloud",
+    "description": "Automating backups, log parsing, cron jobs, and deployment scripts in Bash.",
+    "aliases": ["bash scripting"],
+    "prerequisites": ["linux-cli"],
+    "resources": [
+      { "title": "MIT Missing Semester: Shell Scripting", "type": "course", "urlOrQuery": "https://missing.csail.mit.edu/2020/shell-tools/" },
+      { "title": "Bash Scripting Cheat Sheet", "type": "search", "urlOrQuery": "bash scripting conditionals loops exit codes tutorial" }
+    ]
+  },
+  {
+    "name": "Security Fundamentals",
+    "slug": "security-fundamentals",
+    "category": "Cybersecurity",
+    "description": "CIA triad, threat modeling, least privilege, identity management, and risk scoring.",
+    "aliases": ["infosec", "cia triad"],
+    "prerequisites": ["networking-basics"],
+    "resources": [
+      { "title": "NIST Cybersecurity Framework", "type": "docs", "urlOrQuery": "https://www.nist.gov/cyberframework" },
+      { "title": "TryHackMe / PortSwigger Free Learning Paths", "type": "search", "urlOrQuery": "cybersecurity fundamentals CIA triad threat modeling free" }
+    ]
+  },
+  {
+    "name": "OWASP Top 10",
+    "slug": "owasp-top-10",
+    "category": "Cybersecurity",
+    "description": "Injection, broken access control, XSS, CSRF, SSRF, and secure coding mitigations.",
+    "aliases": ["appsec", "web security"],
+    "prerequisites": ["rest-apis", "security-fundamentals"],
+    "resources": [
+      { "title": "OWASP Top 10 Official Project", "type": "docs", "urlOrQuery": "https://owasp.org/www-project-top-ten/" },
+      { "title": "PortSwigger Web Security Academy (Free)", "type": "course", "urlOrQuery": "https://portswigger.net/web-security" }
+    ]
+  },
+  {
+    "name": "Network Security",
+    "slug": "network-security",
+    "category": "Cybersecurity",
+    "description": "Packet analysis (Wireshark), IDS/IPS, firewalls, VPNs, and zero-trust segmentation.",
+    "aliases": ["wireshark", "firewalls"],
+    "prerequisites": ["networking-basics", "linux-cli"],
+    "resources": [
+      { "title": "Wireshark User Guide", "type": "docs", "urlOrQuery": "https://www.wireshark.org/docs/" },
+      { "title": "Packet Capture & Firewall Analysis", "type": "search", "urlOrQuery": "Wireshark TCP handshake suspicious traffic analysis tutorial" }
+    ]
+  },
+  {
+    "name": "Cryptography Basics",
+    "slug": "cryptography-basics",
+    "category": "Cybersecurity",
+    "description": "Symmetric vs asymmetric encryption, hashing, TLS certificates, and key management.",
+    "aliases": ["crypto", "tls", "hashing"],
+    "prerequisites": ["security-fundamentals"],
+    "resources": [
+      { "title": "Khan Academy Journey into Cryptography", "type": "course", "urlOrQuery": "https://www.khanacademy.org/computing/computer-science/cryptography" }
+    ]
+  },
+  {
+    "name": "SIEM & Log Analysis",
+    "slug": "siem-log-analysis",
+    "category": "Cybersecurity",
+    "description": "Correlating auth/firewall/endpoint logs, writing detection rules, and alert triage.",
+    "aliases": ["siem", "soc"],
+    "prerequisites": ["linux-cli", "security-fundamentals"],
+    "resources": [
+      { "title": "Blue Team Log Analysis & SIEM", "type": "search", "urlOrQuery": "SOC analyst SIEM log correlation detection rules tutorial" }
+    ]
+  },
+  {
+    "name": "Vulnerability Assessment",
+    "slug": "vulnerability-assessment",
+    "category": "Cybersecurity",
+    "description": "Scanning ports/services, reading CVEs/CVSS scores, dependency audits, and remediation.",
+    "aliases": ["vuln scanning", "cve"],
+    "prerequisites": ["network-security", "owasp-top-10"],
+    "resources": [
+      { "title": "NVD CVE & CVSS Documentation", "type": "docs", "urlOrQuery": "https://nvd.nist.gov/" },
+      { "title": "Vulnerability Triage & Remediation Guide", "type": "search", "urlOrQuery": "CVSS scoring vulnerability scanning remediation workflow" }
+    ]
+  },
+  {
+    "name": "Incident Response",
+    "slug": "incident-response",
+    "category": "Cybersecurity",
+    "description": "Detection, containment, eradication, recovery, and blameless post-incident reports.",
+    "aliases": ["ir", "soc triage"],
+    "prerequisites": ["siem-log-analysis"],
+    "resources": [
+      { "title": "NIST Incident Handling Guide", "type": "docs", "urlOrQuery": "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final" }
+    ]
+  },
+  {
+    "name": "React Native",
+    "slug": "react-native",
+    "category": "Mobile",
+    "description": "Expo, native navigation, gestures, FlatList optimization, and device permissions.",
+    "aliases": ["expo", "rn"],
+    "prerequisites": ["react", "typescript"],
+    "resources": [
+      { "title": "React Native Official Docs", "type": "docs", "urlOrQuery": "https://reactnative.dev/docs/getting-started" },
+      { "title": "Expo Official Docs", "type": "docs", "urlOrQuery": "https://docs.expo.dev/" }
+    ]
+  },
+  {
+    "name": "Flutter",
+    "slug": "flutter",
+    "category": "Mobile",
+    "description": "Widget trees, Material/Cupertino UI, Riverpod/Provider state, and animations.",
+    "aliases": ["flutter sdk"],
+    "prerequisites": ["dart"],
+    "resources": [
+      { "title": "Flutter Official Codelabs", "type": "course", "urlOrQuery": "https://docs.flutter.dev/get-started/codelab" },
+      { "title": "Flutter Widget Catalog", "type": "docs", "urlOrQuery": "https://docs.flutter.dev/ui/widgets" }
+    ]
+  },
+  {
+    "name": "Mobile UI Patterns",
+    "slug": "mobile-ui-patterns",
+    "category": "Mobile",
+    "description": "Touch ergonomics, safe areas, bottom sheets, adaptive layouts, and 60fps transitions.",
+    "aliases": ["mobile ux"],
+    "prerequisites": ["responsive-design"],
+    "resources": [
+      { "title": "Material Design 3 Guidelines", "type": "docs", "urlOrQuery": "https://m3.material.io/" },
+      { "title": "Apple Human Interface Guidelines", "type": "docs", "urlOrQuery": "https://developer.apple.com/design/human-interface-guidelines/" }
+    ]
+  },
+  {
+    "name": "Offline Storage & Sync",
+    "slug": "mobile-storage-offline",
+    "category": "Mobile",
+    "description": "SQLite/AsyncStorage on device, optimistic mutations, and network-reconnection sync.",
+    "aliases": ["offline first", "sqlite mobile"],
+    "prerequisites": ["rest-apis"],
+    "resources": [
+      { "title": "Offline-First Mobile Architecture", "type": "search", "urlOrQuery": "offline first mobile app SQLite sync queue pattern" }
+    ]
+  },
+  {
+    "name": "App Store Deployment",
+    "slug": "app-store-deployment",
+    "category": "Mobile",
+    "description": "Release builds, app signing, crash monitoring, and Play Store / App Store submission.",
+    "aliases": ["eas build", "play store"],
+    "prerequisites": ["git-github"],
+    "resources": [
+      { "title": "Expo EAS Build & Submit Docs", "type": "docs", "urlOrQuery": "https://docs.expo.dev/build/introduction/" }
+    ]
+  },
+  {
+    "name": "Testing Basics",
+    "slug": "testing-basics",
+    "category": "Testing & QA",
+    "description": "Test pyramid, unit tests, edge cases, assertions, mocks, and regression checks.",
+    "aliases": ["unit testing", "qa"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Martin Fowler Practical Test Pyramid", "type": "article", "urlOrQuery": "https://martinfowler.com/articles/practical-test-pyramid.html" }
+    ]
+  },
+  {
+    "name": "Playwright & Cypress",
+    "slug": "playwright-cypress",
+    "category": "Testing & QA",
+    "description": "Cross-browser E2E automation, locators, fixtures, network stubbing, and CI traces.",
+    "aliases": ["playwright", "cypress", "e2e"],
+    "prerequisites": ["javascript", "testing-basics"],
+    "resources": [
+      { "title": "Playwright Official Docs", "type": "docs", "urlOrQuery": "https://playwright.dev/docs/intro" },
+      { "title": "Cypress Official Guides", "type": "docs", "urlOrQuery": "https://docs.cypress.io/" }
+    ]
+  },
+  {
+    "name": "API Testing",
+    "slug": "api-testing",
+    "category": "Testing & QA",
+    "description": "Contract validation, negative test cases, auth edge cases, and automated Postman/Newman suites.",
+    "aliases": ["postman", "newman"],
+    "prerequisites": ["rest-apis", "testing-basics"],
+    "resources": [
+      { "title": "Postman Learning Center", "type": "docs", "urlOrQuery": "https://learning.postman.com/docs/getting-started/overview/" }
+    ]
+  },
+  {
+    "name": "Test Planning & Bug Reporting",
+    "slug": "test-planning",
+    "category": "Testing & QA",
+    "description": "Test matrices, boundary analysis, reproducible bug reports, and release sign-off.",
+    "aliases": ["qa strategy", "test cases"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Effective Test Plans & Bug Reports", "type": "search", "urlOrQuery": "software QA test plan boundary value analysis template" }
+    ]
+  },
+  {
+    "name": "Performance Testing",
+    "slug": "performance-testing",
+    "category": "Testing & QA",
+    "description": "Load testing with k6/Locust, latency percentiles (p95/p99), and bottleneck diagnosis.",
+    "aliases": ["k6", "load testing"],
+    "prerequisites": ["rest-apis", "testing-basics"],
+    "resources": [
+      { "title": "Grafana k6 Official Docs", "type": "docs", "urlOrQuery": "https://grafana.com/docs/k6/latest/" }
+    ]
+  },
+  {
+    "name": "UI/UX Principles",
+    "slug": "ui-ux-principles",
+    "category": "Design & UX",
+    "description": "Visual hierarchy, typography, spacing grids, Gestalt principles, and usability heuristics.",
+    "aliases": ["ux", "ui design"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Nielsen Norman Group 10 Usability Heuristics", "type": "article", "urlOrQuery": "https://www.nngroup.com/articles/ten-usability-heuristics/" }
+    ]
+  },
+  {
+    "name": "Figma",
+    "slug": "figma",
+    "category": "Design & UX",
+    "description": "Auto-layout, component variants, variables/tokens, interactive prototypes, and dev handoff.",
+    "aliases": ["figma design"],
+    "prerequisites": ["ui-ux-principles"],
+    "resources": [
+      { "title": "Figma Learn Official Guides", "type": "docs", "urlOrQuery": "https://help.figma.com/hc/en-us/categories/360002051613-Get-started" }
+    ]
+  },
+  {
+    "name": "Wireframing & Prototyping",
+    "slug": "wireframing-prototyping",
+    "category": "Design & UX",
+    "description": "User flows, low-fidelity wireframes, clickable prototypes, and rapid iteration.",
+    "aliases": ["wireframes", "prototyping"],
+    "prerequisites": ["ui-ux-principles"],
+    "resources": [
+      { "title": "Wireframing & User Flows Guide", "type": "search", "urlOrQuery": "UX wireframing user flows clickable prototyping Figma tutorial" }
+    ]
+  },
+  {
+    "name": "Design Systems",
+    "slug": "design-systems",
+    "category": "Design & UX",
+    "description": "Design tokens, reusable component states, documentation, and Figma-to-code parity.",
+    "aliases": ["tokens", "component library"],
+    "prerequisites": ["figma"],
+    "resources": [
+      { "title": "Design Systems 101", "type": "search", "urlOrQuery": "design tokens Figma component variants design system guide" }
+    ]
+  },
+  {
+    "name": "User Research & Usability Testing",
+    "slug": "user-research",
+    "category": "Design & UX",
+    "description": "Conducting user interviews, usability test scripts, affinity mapping, and journey maps.",
+    "aliases": ["ux research", "usability testing"],
+    "prerequisites": ["ui-ux-principles"],
+    "resources": [
+      { "title": "Usability Testing & Interview Synthesis", "type": "search", "urlOrQuery": "UX user interview script usability testing affinity map guide" }
+    ]
+  },
+  {
+    "name": "Data Structures & Algorithms",
+    "slug": "data-structures-algorithms",
+    "category": "Core Engineering",
+    "description": "Arrays, hash maps, trees, graphs, recursion, dynamic programming, and Big-O complexity.",
+    "aliases": ["dsa", "algorithms", "leetcode"],
+    "prerequisites": [],
+    "resources": [
+      { "title": "Visualgo Data Structures & Algorithms", "type": "docs", "urlOrQuery": "https://visualgo.net/en" },
+      { "title": "CS50 Algorithms & Data Structures", "type": "course", "urlOrQuery": "https://cs50.harvard.edu/x/" }
+    ]
+  },
+  {
+    "name": "System Design Basics",
+    "slug": "system-design-basics",
+    "category": "Core Engineering",
+    "description": "Load balancing, sharding, caching, async workers, CAP theorem, and scaling bottlenecks.",
+    "aliases": ["system design", "architecture"],
+    "prerequisites": ["rest-apis", "database-design"],
+    "resources": [
+      { "title": "System Design Roadmap", "type": "docs", "urlOrQuery": "https://roadmap.sh/system-design" }
+    ]
+  },
+  {
+    "name": "Embedded C & Microcontrollers",
+    "slug": "embedded-c-microcontrollers",
+    "category": "Core Engineering",
+    "description": "GPIO, interrupts, timers, PWM, ADC/DAC, and programming ESP32/STM32/Arduino.",
+    "aliases": ["embedded", "esp32", "stm32", "arduino"],
+    "prerequisites": ["c"],
+    "resources": [
+      { "title": "ESP-IDF Official Programming Guide", "type": "docs", "urlOrQuery": "https://docs.espressif.com/projects/esp-idf/en/latest/" },
+      { "title": "Embedded C Interrupts & Timers", "type": "search", "urlOrQuery": "embedded C GPIO interrupts timers microcontroller tutorial" }
+    ]
+  },
+  {
+    "name": "IoT Protocols (MQTT / HTTP)",
+    "slug": "iot-protocols",
+    "category": "Core Engineering",
+    "description": "MQTT brokers, CoAP, BLE, SPI/I2C/UART serial buses, and telemetry payloads.",
+    "aliases": ["mqtt", "i2c", "spi", "uart"],
+    "prerequisites": ["embedded-c-microcontrollers", "networking-basics"],
+    "resources": [
+      { "title": "MQTT Official Specification & Intro", "type": "docs", "urlOrQuery": "https://mqtt.org/" },
+      { "title": "I2C SPI UART & MQTT IoT Guide", "type": "search", "urlOrQuery": "I2C SPI UART MQTT ESP32 telemetry tutorial" }
+    ]
+  },
+  {
+    "name": "RTOS & Hardware Debugging",
+    "slug": "rtos-debugging",
+    "category": "Core Engineering",
+    "description": "FreeRTOS tasks/queues, logic analyzers, multimeters, watchdog timers, and low-power sleep.",
+    "aliases": ["freertos", "rtos"],
+    "prerequisites": ["embedded-c-microcontrollers"],
+    "resources": [
+      { "title": "FreeRTOS Official Documentation", "type": "docs", "urlOrQuery": "https://www.freertos.org/Documentation/RTOS_book.html" }
+    ]
+  }
+]

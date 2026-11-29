@@ -1,0 +1,674 @@
+[
+  {
+    "roleCategory": "AI/ML",
+    "title": "Student Exam Score Predictor & Error Explorer",
+    "difficulty": "beginner",
+    "skills": ["Python", "Pandas & NumPy", "Data Visualization", "scikit-learn", "Model Evaluation"],
+    "stack": ["Python", "Pandas", "scikit-learn", "Matplotlib", "Jupyter"],
+    "hours": 8,
+    "milestones": [
+      "Clean missing entries and plot feature distributions",
+      "Train linear regression and random forest baselines with cross-validation",
+      "Compare MAE/RMSE and inspect the top 10 worst predictions"
+    ],
+    "portfolioValue": "Proves you can clean tabular data, avoid data leakage using pipelines, and interpret regression error slices.",
+    "folderStructure": "exam-predictor/\n  data/raw_scores.csv\n  notebooks/01_eda.ipynb\n  src/train.py\n  src/evaluate.py\n  README.md",
+    "readmeTemplate": "# Student Exam Score Predictor\n\n## Problem\nPredict study outcomes from attendance and practice habits while explaining error patterns.\n\n## Results\n- Baseline MAE vs Random Forest MAE\n- Key feature drivers"
+  },
+  {
+    "roleCategory": "AI/ML",
+    "title": "Customer Churn Prediction API with FastAPI",
+    "difficulty": "intermediate",
+    "skills": ["Python", "scikit-learn", "Model Evaluation", "FastAPI", "Docker"],
+    "stack": ["Python", "scikit-learn", "FastAPI", "Pydantic", "Docker"],
+    "hours": 14,
+    "milestones": [
+      "Build a scikit-learn ColumnTransformer + GradientBoosting pipeline",
+      "Optimize decision threshold using precision-recall curve and ROC-AUC",
+      "Serve predictions + top feature drivers behind a FastAPI /predict endpoint in Docker"
+    ],
+    "portfolioValue": "Demonstrates end-to-end ML engineering: training pipeline + calibrated threshold + production REST API.",
+    "folderStructure": "churn-api/\n  app/main.py\n  app/schemas.py\n  ml/train.py\n  models/pipeline.joblib\n  Dockerfile\n  README.md",
+    "readmeTemplate": "# Customer Churn Prediction Service\n\n## Architecture\nTrained scikit-learn Pipeline served via FastAPI.\n\n## Metrics\n- ROC-AUC, F1, Precision/Recall tradeoff"
+  },
+  {
+    "roleCategory": "AI/ML",
+    "title": "Campus Docs RAG Assistant with Evaluation Harness",
+    "difficulty": "advanced",
+    "skills": ["Python", "NLP Basics", "LLM & Prompt Engineering", "Model Evaluation", "MLOps Basics"],
+    "stack": ["Python", "FastAPI", "SentenceTransformers", "FAISS", "Pytest"],
+    "hours": 20,
+    "milestones": [
+      "Chunk syllabus/handbook PDFs with overlap and metadata citations",
+      "Implement hybrid BM25 + dense vector retrieval with FAISS",
+      "Build a 30-question golden eval set measuring citation accuracy and latency"
+    ],
+    "portfolioValue": "Stands out to AI hiring managers because it includes retrieval evaluation instead of a naive chatbot demo.",
+    "folderStructure": "campus-rag/\n  ingest/chunker.py\n  retrieval/hybrid.py\n  api/server.py\n  evals/benchmark.py\n  README.md",
+    "readmeTemplate": "# Campus Docs RAG Assistant\n\n## Highlights\n- Hybrid retrieval with page-level citations\n- Automated 30-query faithfulness & recall benchmark"
+  },
+  {
+    "roleCategory": "AI/ML",
+    "title": "Image Defect Classifier with PyTorch Transfer Learning",
+    "difficulty": "intermediate",
+    "skills": ["Python", "Deep Learning Basics", "PyTorch", "Model Evaluation"],
+    "stack": ["Python", "PyTorch", "torchvision", "scikit-learn"],
+    "hours": 15,
+    "milestones": [
+      "Create train/val/test Datasets with image augmentations",
+      "Fine-tune MobileNetV3/ResNet18 and plot loss/accuracy curves",
+      "Export confusion matrix and misclassified sample grid"
+    ],
+    "portfolioValue": "Shows practical PyTorch competence with proper splits and error inspection.",
+    "folderStructure": "defect-classifier/\n  src/dataset.py\n  src/train.py\n  src/eval.py\n  README.md",
+    "readmeTemplate": "# Image Defect Classifier\n\nTransfer learning pipeline with confusion-matrix error analysis."
+  },
+  {
+    "roleCategory": "Data",
+    "title": "E-Commerce Cohort & Retention SQL Case Study",
+    "difficulty": "beginner",
+    "skills": ["SQL", "Statistics", "Data Visualization"],
+    "stack": ["PostgreSQL", "SQL", "Python", "Seaborn"],
+    "hours": 8,
+    "milestones": [
+      "Write CTEs and window functions for monthly cohort retention",
+      "Calculate repeat purchase rate and customer lifetime value segments",
+      "Visualize retention heatmap and summarize 3 product recommendations"
+    ],
+    "portfolioValue": "Directly mirrors SQL take-home tests given to junior Data Analysts and Data Scientists.",
+    "folderStructure": "cohort-sql/\n  sql/01_cohorts.sql\n  sql/02_rfm.sql\n  charts/retention_heatmap.png\n  README.md",
+    "readmeTemplate": "# E-Commerce Cohort Analysis\n\nSQL window functions + actionable retention insights."
+  },
+  {
+    "roleCategory": "Data",
+    "title": "A/B Experimentation & Funnel Analyzer",
+    "difficulty": "intermediate",
+    "skills": ["Statistics", "Python", "Pandas & NumPy", "Data Visualization", "SQL"],
+    "stack": ["Python", "SciPy", "Pandas", "SQL", "Streamlit"],
+    "hours": 12,
+    "milestones": [
+      "Compute minimum detectable effect and sample size before peeking",
+      "Run two-proportion z-test and bootstrap confidence intervals",
+      "Check novelty effects and segment regressions across mobile vs desktop"
+    ],
+    "portfolioValue": "Proves statistical rigor for Product Data Science interviews.",
+    "folderStructure": "ab-analyzer/\n  src/power_calc.py\n  src/hypothesis_tests.py\n  app.py\n  README.md",
+    "readmeTemplate": "# A/B Experimentation Analyzer\n\nPower calculation, guardrail metrics, and segmented significance testing."
+  },
+  {
+    "roleCategory": "Data",
+    "title": "Executive SaaS Revenue & KPI Dashboard",
+    "difficulty": "beginner",
+    "skills": ["SQL", "Excel & Spreadsheets", "BI Dashboards (Power BI / Tableau)", "Data Visualization"],
+    "stack": ["SQL", "Excel", "Power BI"],
+    "hours": 9,
+    "milestones": [
+      "Normalize raw invoices and subscription events into a star schema",
+      "Build MRR, churn, and ARPU measures with date filters",
+      "Design a clean 1-page executive dashboard with drill-down tooltips"
+    ],
+    "portfolioValue": "Demonstrates business acumen and BI storytelling for Data Analyst roles.",
+    "folderStructure": "saas-bi-dashboard/\n  sql/star_schema.sql\n  data/sample_events.csv\n  README.md",
+    "readmeTemplate": "# Executive SaaS KPI Dashboard\n\nStar schema SQL model feeding MRR, net retention, and cohort views."
+  },
+  {
+    "roleCategory": "Data",
+    "title": "Automated Python + SQL Data Quality Pipeline",
+    "difficulty": "advanced",
+    "skills": ["Python", "SQL", "ETL & Data Pipelines", "Data Warehousing", "Docker"],
+    "stack": ["Python", "PostgreSQL", "Pandas", "Docker", "Pytest"],
+    "hours": 18,
+    "milestones": [
+      "Ingest daily CSV/API feeds into staging tables idempotently",
+      "Enforce schema, null-rate, and uniqueness quality assertions",
+      "Materialize analytics marts and emit run summary logs"
+    ],
+    "portfolioValue": "Bridges Data Analyst skills into Analytics/Data Engineering.",
+    "folderStructure": "etl-quality-pipeline/\n  pipelines/extract.py\n  pipelines/transform.py\n  tests/test_quality.py\n  README.md",
+    "readmeTemplate": "# Automated ETL & Quality Pipeline\n\nIdempotent ingestion with automated data-contract checks."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "Responsive Campus Event Hub",
+    "difficulty": "beginner",
+    "skills": ["HTML", "CSS", "JavaScript", "Responsive Design", "Git & GitHub"],
+    "stack": ["HTML5", "CSS3", "JavaScript"],
+    "hours": 7,
+    "milestones": [
+      "Build semantic mobile-first event cards with CSS Grid & Flexbox",
+      "Add client-side category filtering, search, and bookmarking in localStorage",
+      "Verify keyboard navigation and 375px responsive layout"
+    ],
+    "portfolioValue": "Solidifies core HTML/CSS/JS fundamentals without hiding behind frameworks.",
+    "folderStructure": "campus-events/\n  index.html\n  styles/main.css\n  scripts/app.js\n  README.md",
+    "readmeTemplate": "# Campus Event Hub\n\nSemantic, accessible event discovery board built in vanilla HTML/CSS/JS."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "Type-Safe Kanban Task Board",
+    "difficulty": "intermediate",
+    "skills": ["TypeScript", "React", "Tailwind CSS", "State Management", "Frontend Testing"],
+    "stack": ["React", "TypeScript", "Tailwind CSS", "Vitest"],
+    "hours": 14,
+    "milestones": [
+      "Model board columns, priorities, and filters with discriminated TypeScript types",
+      "Support keyboard-accessible task moves, inline editing, and undo",
+      "Write unit and component tests covering state transitions"
+    ],
+    "portfolioValue": "Showcases clean React architecture, TypeScript discipline, and UX polish.",
+    "folderStructure": "kanban-board/\n  src/components/Board.tsx\n  src/state/reducer.ts\n  tests/board.test.tsx\n  README.md",
+    "readmeTemplate": "# Type-Safe Kanban Board\n\nAccessible task workflow app with unit-tested reducer logic."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "Full-Stack Study Group & Notes Platform",
+    "difficulty": "advanced",
+    "skills": ["Next.js", "TypeScript", "React", "REST APIs", "SQL", "Authentication & Security", "Cloud Deployment"],
+    "stack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Tailwind CSS"],
+    "hours": 22,
+    "milestones": [
+      "Design relational User, Group, Note, and Comment schema with Prisma",
+      "Implement httpOnly JWT auth, Zod-validated API routes, and role permissions",
+      "Deploy live with CI typecheck/lint checks and responsive dark mode"
+    ],
+    "portfolioValue": "Flagship full-stack capstone demonstrating auth, DB modeling, and production deployment.",
+    "folderStructure": "study-groups/\n  app/api/\n  app/(app)/\n  prisma/schema.prisma\n  lib/auth.ts\n  README.md",
+    "readmeTemplate": "# Study Group & Notes Platform\n\nFull-stack Next.js + Prisma application with authenticated workspaces."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "Accessible Design-Token Component Library",
+    "difficulty": "intermediate",
+    "skills": ["React", "TypeScript", "Web Accessibility", "CSS", "Frontend Testing"],
+    "stack": ["React", "TypeScript", "Tailwind CSS", "Vitest"],
+    "hours": 12,
+    "milestones": [
+      "Build Modal, Tabs, Select, and Tooltip primitives with full ARIA & Escape/Tab trapping",
+      "Support light/dark CSS variable tokens and AA contrast verification",
+      "Document interactive variants and run automated accessibility tests"
+    ],
+    "portfolioValue": "Differentiates Frontend candidates by proving deep accessibility and UI engineering skill.",
+    "folderStructure": "ui-primitives/\n  src/components/\n  src/tokens.css\n  tests/a11y.test.tsx\n  README.md",
+    "readmeTemplate": "# Accessible UI Primitives\n\nKeyboard-first React component kit with semantic tokens."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "URL Shortener & Analytics REST Service",
+    "difficulty": "beginner",
+    "skills": ["Node.js", "REST APIs", "SQL", "Git & GitHub"],
+    "stack": ["Node.js", "Express", "SQLite", "Zod"],
+    "hours": 8,
+    "milestones": [
+      "Create collision-safe short codes with Zod URL validation",
+      "Track click timestamps and referrers in SQL",
+      "Expose /stats endpoint with rate limiting and unit tests"
+    ],
+    "portfolioValue": "Clean backend starter showing HTTP status codes, validation, and SQL aggregation.",
+    "folderStructure": "url-shortener/\n  src/routes.ts\n  src/db.ts\n  tests/shortener.test.ts\n  README.md",
+    "readmeTemplate": "# URL Shortener Service\n\nValidated REST API with click analytics and rate limiting."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "Multi-Tenant Issue Tracker API with Caching",
+    "difficulty": "advanced",
+    "skills": ["Node.js", "REST APIs", "PostgreSQL", "Authentication & Security", "Caching & Redis", "Docker", "Backend Testing"],
+    "stack": ["TypeScript", "Fastify", "PostgreSQL", "Redis", "Docker"],
+    "hours": 20,
+    "milestones": [
+      "Implement JWT auth + workspace RBAC middleware",
+      "Add Redis cache-aside for hot ticket queries and sliding-window rate limits",
+      "Write integration tests against Dockerized Postgres & Redis"
+    ],
+    "portfolioValue": "Demonstrates production backend engineering: RBAC, caching, indexing, and integration tests.",
+    "folderStructure": "issue-api/\n  src/modules/\n  src/plugins/redis.ts\n  tests/integration/\n  docker-compose.yml\n  README.md",
+    "readmeTemplate": "# Multi-Tenant Issue Tracker API\n\nRBAC-secured REST service backed by Postgres and Redis."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "Performance-Audited Developer Portfolio & Blog",
+    "difficulty": "beginner",
+    "skills": ["HTML", "CSS", "Next.js", "Frontend Performance", "Responsive Design"],
+    "stack": ["Next.js", "TypeScript", "Tailwind CSS"],
+    "hours": 8,
+    "milestones": [
+      "Build static MDX case-study pages with semantic landmarks",
+      "Optimize images, fonts, and bundle size to hit 95+ Lighthouse scores",
+      "Add dark/light theme persistence and RSS/sitemap"
+    ],
+    "portfolioValue": "Double win: serves as your live portfolio and proves Core Web Vitals knowledge.",
+    "folderStructure": "dev-portfolio/\n  app/\n  content/projects/\n  README.md",
+    "readmeTemplate": "# Developer Portfolio\n\nFast, accessible Next.js portfolio hitting 95+ Lighthouse scores."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "Real-Time Collaborative Whiteboard Sync Server",
+    "difficulty": "intermediate",
+    "skills": ["Node.js", "WebSockets & Real-Time", "TypeScript", "Backend Testing"],
+    "stack": ["Node.js", "TypeScript", "ws", "Vitest"],
+    "hours": 14,
+    "milestones": [
+      "Implement room-scoped WebSocket broadcasting and heartbeat cleanup",
+      "Handle reconnection state snapshots and message schema validation",
+      "Test concurrent client state sync under simulated disconnects"
+    ],
+    "portfolioValue": "Proves hands-on real-time systems fluency beyond standard CRUD.",
+    "folderStructure": "realtime-sync/\n  src/server.ts\n  src/rooms.ts\n  tests/sync.test.ts\n  README.md",
+    "readmeTemplate": "# Real-Time Room Sync Server\n\nRoom-scoped WebSocket server with reconnection snapshots."
+  },
+  {
+    "roleCategory": "DevOps",
+    "title": "Multi-Stage Docker & Compose Full-Stack Template",
+    "difficulty": "beginner",
+    "skills": ["Docker", "Linux & CLI", "Git & GitHub"],
+    "stack": ["Docker", "Docker Compose", "Nginx", "Linux"],
+    "hours": 8,
+    "milestones": [
+      "Write non-root multi-stage Dockerfiles shrinking image size by >60%",
+      "Wire app, Postgres, and Nginx reverse proxy with healthchecks in Compose",
+      "Document zero-downtime local bootstrap commands"
+    ],
+    "portfolioValue": "Shows practical container hygiene (non-root users, multi-stage, healthchecks).",
+    "folderStructure": "docker-stack/\n  Dockerfile\n  docker-compose.yml\n  nginx/default.conf\n  README.md",
+    "readmeTemplate": "# Production Docker Compose Stack\n\nMulti-stage non-root containers with Postgres healthchecks."
+  },
+  {
+    "roleCategory": "DevOps",
+    "title": "Zero-Touch GitHub Actions CI/CD Pipeline",
+    "difficulty": "intermediate",
+    "skills": ["CI/CD Pipelines", "Docker", "Git & GitHub", "Shell Scripting"],
+    "stack": ["GitHub Actions", "Docker", "Bash", "Trivy"],
+    "hours": 12,
+    "milestones": [
+      "Automate lint, typecheck, unit tests, and vulnerability scan on PRs",
+      "Build and tag container images only on main branch passes",
+      "Add automated rollback script on failed health probe"
+    ],
+    "portfolioValue": "Proves you understand release safety gates and automated verification.",
+    "folderStructure": "ci-cd-blueprint/\n  .github/workflows/ci.yml\n  scripts/health-verify.sh\n  README.md",
+    "readmeTemplate": "# Automated CI/CD Blueprint\n\nPR quality gates, image scanning, and health-checked rollouts."
+  },
+  {
+    "roleCategory": "DevOps",
+    "title": "Observability Stack: Prometheus, Grafana & Alerting",
+    "difficulty": "advanced",
+    "skills": ["Monitoring & Logging", "Docker", "Kubernetes", "Linux & CLI"],
+    "stack": ["Prometheus", "Grafana", "OpenTelemetry", "Docker"],
+    "hours": 16,
+    "milestones": [
+      "Instrument a sample API with RED metrics (Rate, Errors, Duration)",
+      "Provision Grafana dashboards showing p95 latency and error budgets",
+      "Configure alert rules firing when 5xx error rate exceeds threshold"
+    ],
+    "portfolioValue": "Observability + SLO thinking is a top differentiator for SRE/DevOps interviews.",
+    "folderStructure": "obs-stack/\n  prometheus/prometheus.yml\n  prometheus/alerts.yml\n  grafana/dashboards/\n  README.md",
+    "readmeTemplate": "# API Observability Stack\n\nRED metrics, Grafana dashboards, and SLO burn-rate alerts."
+  },
+  {
+    "roleCategory": "DevOps",
+    "title": "Linux Server Health & Backup Automation Toolkit",
+    "difficulty": "beginner",
+    "skills": ["Linux & CLI", "Shell Scripting", "Networking Basics"],
+    "stack": ["Bash", "systemd", "cron", "Linux"],
+    "hours": 6,
+    "milestones": [
+      "Write safe Bash scripts (`set -euo pipefail`) checking disk, memory, and open ports",
+      "Automate rotated compressed DB backups with checksum verification",
+      "Package as a systemd timer with structured log output"
+    ],
+    "portfolioValue": "Demonstrates rock-solid Linux & shell fundamentals.",
+    "folderStructure": "linux-toolkit/\n  bin/healthcheck.sh\n  bin/backup-db.sh\n  systemd/\n  README.md",
+    "readmeTemplate": "# Linux Ops Toolkit\n\nHardened Bash diagnostics and verified backup rotation."
+  },
+  {
+    "roleCategory": "Cloud",
+    "title": "Static + Serverless API Portfolio on AWS",
+    "difficulty": "beginner",
+    "skills": ["AWS Fundamentals", "Networking Basics", "Cloud Deployment"],
+    "stack": ["AWS S3", "CloudFront", "API Gateway", "Lambda"],
+    "hours": 10,
+    "milestones": [
+      "Host static assets in private S3 behind CloudFront OAC",
+      "Build a lightweight contact/status Lambda behind API Gateway",
+      "Configure least-privilege IAM roles and billing alarm"
+    ],
+    "portfolioValue": "Proves hands-on AWS IAM, storage, and serverless basics without idle server cost.",
+    "folderStructure": "aws-serverless-site/\n  lambda/handler.py\n  docs/architecture.md\n  README.md",
+    "readmeTemplate": "# Serverless AWS Web Architecture\n\nS3 + CloudFront + API Gateway + Lambda with least-privilege IAM."
+  },
+  {
+    "roleCategory": "Cloud",
+    "title": "Terraform Modular VPC + ECS Web Infrastructure",
+    "difficulty": "intermediate",
+    "skills": ["Terraform & IaC", "AWS Fundamentals", "Networking Basics", "Docker"],
+    "stack": ["Terraform", "AWS VPC", "ECS", "ALB"],
+    "hours": 16,
+    "milestones": [
+      "Author reusable Terraform modules for public/private VPC subnets",
+      "Provision Application Load Balancer routing to containerized tasks",
+      "Verify `terraform plan` cleanliness, remote state locking, and teardown"
+    ],
+    "portfolioValue": "IaC modularity and VPC subnetting skills stand out immediately for Cloud roles.",
+    "folderStructure": "tf-vpc-ecs/\n  modules/vpc/\n  modules/ecs-service/\n  envs/dev/main.tf\n  README.md",
+    "readmeTemplate": "# Modular Terraform AWS Infrastructure\n\nPublic/private VPC + ALB + ECS Fargate setup."
+  },
+  {
+    "roleCategory": "Cloud",
+    "title": "Multi-Environment Cloud Cost & Security Auditor",
+    "difficulty": "advanced",
+    "skills": ["AWS Fundamentals", "Python", "Security Fundamentals", "Monitoring & Logging"],
+    "stack": ["Python", "Boto3", "AWS IAM", "GitHub Actions"],
+    "hours": 16,
+    "milestones": [
+      "Scan AWS accounts with Boto3 for unattached EBS volumes and public S3 buckets",
+      "Flag overly permissive IAM policies (`Action: *`) and stale access keys",
+      "Output Markdown + JSON compliance reports on a weekly schedule"
+    ],
+    "portfolioValue": "Combines Cloud, Python automation, and cloud security governance.",
+    "folderStructure": "cloud-auditor/\n  auditor/iam_checks.py\n  auditor/cost_checks.py\n  tests/test_rules.py\n  README.md",
+    "readmeTemplate": "# Cloud Cost & IAM Auditor\n\nAutomated Python scanner for idle resources and IAM risks."
+  },
+  {
+    "roleCategory": "Cybersecurity",
+    "title": "Network Packet & HTTP Threat Inspector",
+    "difficulty": "beginner",
+    "skills": ["Networking Basics", "Network Security", "Linux & CLI"],
+    "stack": ["Wireshark", "tcpdump", "Python", "Linux"],
+    "hours": 8,
+    "milestones": [
+      "Capture and dissect DNS, TLS handshakes, and HTTP traffic in Wireshark",
+      "Write a Python PCAP summary script flagging port scans and cleartext creds",
+      "Document 3 sample attack signatures and mitigation steps"
+    ],
+    "portfolioValue": "Shows practical packet-level fluency expected in Tier-1 SOC interviews.",
+    "folderStructure": "pcap-inspector/\n  src/analyze_pcap.py\n  samples/README.md\n  reports/findings.md\n  README.md",
+    "readmeTemplate": "# Packet & Traffic Inspector\n\nWireshark + Python triage notes for common network anomalies."
+  },
+  {
+    "roleCategory": "Cybersecurity",
+    "title": "OWASP Top 10 Vulnerable Lab & Secure Patch Suite",
+    "difficulty": "intermediate",
+    "skills": ["OWASP Top 10", "Authentication & Security", "Security Fundamentals", "Git & GitHub"],
+    "stack": ["Node.js", "SQLite", "OWASP ZAP", "Vitest"],
+    "hours": 14,
+    "milestones": [
+      "Reproduce SQL injection, stored XSS, and broken object-level access (BOLA)",
+      "Fix each flaw with parameterized queries, output escaping, and ownership checks",
+      "Add automated security regression tests verifying exploits fail"
+    ],
+    "portfolioValue": "Shows both offensive understanding and defensive engineering fixes.",
+    "folderStructure": "owasp-patch-lab/\n  vulnerable/\n  patched/\n  tests/security.test.ts\n  README.md",
+    "readmeTemplate": "# OWASP Top 10 Remediation Lab\n\nExploit reproduction + verified patches and regression tests."
+  },
+  {
+    "roleCategory": "Cybersecurity",
+    "title": "Mini-SIEM Log Correlator & Incident Playbook",
+    "difficulty": "advanced",
+    "skills": ["SIEM & Log Analysis", "Incident Response", "Python", "Vulnerability Assessment"],
+    "stack": ["Python", "SQLite", "Regex", "Sigma Rules"],
+    "hours": 18,
+    "milestones": [
+      "Parse SSH auth, Nginx access, and firewall JSON logs into normalized events",
+      "Detect brute-force bursts followed by successful login and privilege escalation",
+      "Generate incident timeline reports aligned with NIST containment playbooks"
+    ],
+    "portfolioValue": "Directly showcases SOC detection engineering and incident triage writing.",
+    "folderStructure": "mini-siem/\n  src/parsers.py\n  src/rules.py\n  playbooks/brute_force.md\n  README.md",
+    "readmeTemplate": "# Mini-SIEM Log Correlator\n\nNormalized log ingestion, correlation rules, and IR playbooks."
+  },
+  {
+    "roleCategory": "Cybersecurity",
+    "title": "Dependency & Secret Leak Scanner CLI",
+    "difficulty": "beginner",
+    "skills": ["Security Fundamentals", "Python", "Git & GitHub"],
+    "stack": ["Python", "Regex", "Entropy", "CLI"],
+    "hours": 7,
+    "milestones": [
+      "Detect high-entropy tokens and common API key patterns across git diffs",
+      "Check package manifests against known advisory rules",
+      "Exit non-zero cleanly for pre-commit hook integration"
+    ],
+    "portfolioValue": "Compact DevSecOps utility ready to demo in under 2 minutes.",
+    "folderStructure": "secret-guard/\n  secret_guard/scanner.py\n  tests/test_scanner.py\n  README.md",
+    "readmeTemplate": "# Secret Guard CLI\n\nPre-commit entropy and pattern scanner for credential hygiene."
+  },
+  {
+    "roleCategory": "Mobile",
+    "title": "Habit & Pomodoro Tracker App (Expo)",
+    "difficulty": "beginner",
+    "skills": ["React Native", "TypeScript", "Mobile UI Patterns"],
+    "stack": ["React Native", "Expo", "TypeScript"],
+    "hours": 9,
+    "milestones": [
+      "Build responsive timer ring and daily habit streak cards",
+      "Persist streaks locally with AsyncStorage across app restarts",
+      "Support dark mode and haptic feedback on session completion"
+    ],
+    "portfolioValue": "Clean cross-platform mobile fundamentals with tactile polish.",
+    "folderStructure": "habit-pomodoro/\n  app/(tabs)/\n  components/\n  lib/storage.ts\n  README.md",
+    "readmeTemplate": "# Habit & Pomodoro Mobile App\n\nExpo + TypeScript productivity tracker with local persistence."
+  },
+  {
+    "roleCategory": "Mobile",
+    "title": "Offline-First Campus Expense Splitter",
+    "difficulty": "intermediate",
+    "skills": ["React Native", "Offline Storage & Sync", "REST APIs", "TypeScript"],
+    "stack": ["React Native", "Expo", "SQLite", "TypeScript"],
+    "hours": 16,
+    "milestones": [
+      "Store expenses in on-device SQLite so creation works offline",
+      "Queue mutations and sync cleanly when connectivity returns",
+      "Compute minimal debt-settlement transfers between group members"
+    ],
+    "portfolioValue": "Offline sync is one of the strongest signals for junior-to-mid mobile interviews.",
+    "folderStructure": "expense-splitter/\n  src/db/sqlite.ts\n  src/sync/queue.ts\n  src/screens/\n  README.md",
+    "readmeTemplate": "# Offline-First Expense Splitter\n\nSQLite persistence + sync queue + debt minimization."
+  },
+  {
+    "roleCategory": "Mobile",
+    "title": "Flutter Study Flashcards with Spaced Repetition",
+    "difficulty": "intermediate",
+    "skills": ["Flutter", "Dart", "Mobile UI Patterns", "Offline Storage & Sync"],
+    "stack": ["Flutter", "Dart", "SQLite"],
+    "hours": 14,
+    "milestones": [
+      "Implement card flip animations and SM-2 spaced-repetition scheduling",
+      "Build deck management and mastery progress charts",
+      "Write widget tests for study session transitions"
+    ],
+    "portfolioValue": "Demonstrates clean Dart/Flutter architecture and custom animations.",
+    "folderStructure": "flutter-cards/\n  lib/models/\n  lib/screens/\n  test/widget_test.dart\n  README.md",
+    "readmeTemplate": "# Spaced-Repetition Flashcards\n\nFlutter SM-2 study app with widget tests."
+  },
+  {
+    "roleCategory": "Mobile",
+    "title": "Production Release Checklist & Expo CI Pipeline",
+    "difficulty": "advanced",
+    "skills": ["React Native", "App Store Deployment", "CI/CD Pipelines", "Mobile UI Patterns"],
+    "stack": ["Expo EAS", "GitHub Actions", "Sentry", "TypeScript"],
+    "hours": 15,
+    "milestones": [
+      "Configure preview and production build profiles in eas.json",
+      "Wire TypeScript, lint, and unit tests into GitHub Actions before OTA updates",
+      "Add error boundary + crash reporting breadcrumbs"
+    ],
+    "portfolioValue": "Proves end-to-end mobile delivery readiness beyond local simulator runs.",
+    "folderStructure": "mobile-release-kit/\n  eas.json\n  .github/workflows/mobile-ci.yml\n  README.md",
+    "readmeTemplate": "# Mobile Release Pipeline\n\nAutomated QA checks + Expo EAS build profiles."
+  },
+  {
+    "roleCategory": "Testing & QA",
+    "title": "API Contract & Negative Test Suite",
+    "difficulty": "beginner",
+    "skills": ["API Testing", "Testing Basics", "REST APIs", "Test Planning & Bug Reporting"],
+    "stack": ["Postman", "Newman", "Vitest", "JSON Schema"],
+    "hours": 7,
+    "milestones": [
+      "Author test matrix covering happy paths, 400 validation, 401/403 auth, and 404 cases",
+      "Validate response payloads against strict JSON schemas",
+      "Export runnable CLI collection with HTML summary report"
+    ],
+    "portfolioValue": "Demonstrates disciplined QA thinking and API contract rigor.",
+    "folderStructure": "api-qa-suite/\n  collections/api.postman_collection.json\n  docs/test-plan.md\n  README.md",
+    "readmeTemplate": "# API Contract QA Suite\n\nAutomated positive, negative, and schema assertions."
+  },
+  {
+    "roleCategory": "Testing & QA",
+    "title": "Cross-Browser Playwright E2E Suite with Page Objects",
+    "difficulty": "intermediate",
+    "skills": ["Playwright & Cypress", "TypeScript", "CI/CD Pipelines", "Testing Basics"],
+    "stack": ["Playwright", "TypeScript", "GitHub Actions"],
+    "hours": 12,
+    "milestones": [
+      "Model auth, checkout/form, and mobile viewport flows using Page Object Model",
+      "Eliminate flaky sleeps using web-first assertions and network interception",
+      "Run across Chromium + Firefox in GitHub Actions uploading failure traces"
+    ],
+    "portfolioValue": "Directly matches SDET and QA Automation Engineer job requirements.",
+    "folderStructure": "e2e-playwright/\n  pages/\n  tests/auth.spec.ts\n  playwright.config.ts\n  README.md",
+    "readmeTemplate": "# Playwright E2E Framework\n\nPage Object suite with CI trace artifacts."
+  },
+  {
+    "roleCategory": "Testing & QA",
+    "title": "k6 Load & Latency Benchmark Suite",
+    "difficulty": "advanced",
+    "skills": ["Performance Testing", "REST APIs", "CI/CD Pipelines", "Monitoring & Logging"],
+    "stack": ["k6", "JavaScript", "Docker"],
+    "hours": 14,
+    "milestones": [
+      "Simulate ramp-up, spike, and soak traffic scenarios against a target API",
+      "Enforce SLO thresholds (`p95 < 250ms`, error rate `< 1%`) as CI pass/fail gates",
+      "Document bottleneck investigation comparing indexed vs unindexed queries"
+    ],
+    "portfolioValue": "Performance testing + SLO thresholds set senior-minded SDET candidates apart.",
+    "folderStructure": "k6-perf/\n  scripts/load.js\n  scripts/spike.js\n  docs/benchmark-report.md\n  README.md",
+    "readmeTemplate": "# API Load & Latency Benchmarks\n\nk6 spike and soak tests enforcing p95 latency SLOs."
+  },
+  {
+    "roleCategory": "UI/UX",
+    "title": "Campus Food & Canteen Pre-Order UX Case Study",
+    "difficulty": "beginner",
+    "skills": ["UI/UX Principles", "User Research & Usability Testing", "Wireframing & Prototyping", "Figma"],
+    "stack": ["Figma", "FigJam"],
+    "hours": 10,
+    "milestones": [
+      "Interview 5 students on lunch-queue pain points and map journey friction",
+      "Sketch low-fidelity flows and build a high-contrast Figma prototype",
+      "Run 3 moderated usability tests and document before/after refinements"
+    ],
+    "portfolioValue": "Real-world problem framing + measurable usability iteration for design portfolios.",
+    "folderStructure": "canteen-ux-case-study/\n  research/interview-notes.md\n  research/usability-findings.md\n  README.md",
+    "readmeTemplate": "# Campus Pre-Order UX Case Study\n\nResearch synthesis, user flows, prototype, and usability iteration."
+  },
+  {
+    "roleCategory": "UI/UX",
+    "title": "Accessible EdTech Design System in Figma",
+    "difficulty": "intermediate",
+    "skills": ["Design Systems", "Figma", "Web Accessibility", "UI/UX Principles"],
+    "stack": ["Figma", "Variables", "WCAG AA"],
+    "hours": 14,
+    "milestones": [
+      "Define color, spacing, and typography tokens for light and dark themes",
+      "Build responsive button, input, card, badge, and alert variants with states",
+      "Audit contrast ratios >= 4.5:1 and write developer handoff specs"
+    ],
+    "portfolioValue": "Proves you design scalable systems engineers can actually implement cleanly.",
+    "folderStructure": "edtech-design-system/\n  tokens/tokens.json\n  docs/accessibility-audit.md\n  README.md",
+    "readmeTemplate": "# EdTech Design System\n\nLight/dark token architecture and WCAG AA component specs."
+  },
+  {
+    "roleCategory": "UI/UX",
+    "title": "Onboarding Drop-Off Redesign & Interactive Prototype",
+    "difficulty": "advanced",
+    "skills": ["User Research & Usability Testing", "Wireframing & Prototyping", "Figma", "Responsive Design"],
+    "stack": ["Figma", "Maze", "HTML/CSS"],
+    "hours": 16,
+    "milestones": [
+      "Run heuristic audit on a complex multi-step onboarding flow",
+      "Design progressive-disclosure mobile & desktop prototypes",
+      "Validate task completion time improvement across 5 test participants"
+    ],
+    "portfolioValue": "Shows product metrics thinking (completion rate, time-on-task) alongside craft.",
+    "folderStructure": "onboarding-redesign/\n  audit/heuristic-review.md\n  metrics/task-completion.md\n  README.md",
+    "readmeTemplate": "# Onboarding Drop-Off Redesign\n\nHeuristic evaluation and usability-tested progressive onboarding."
+  },
+  {
+    "roleCategory": "Embedded/IoT",
+    "title": "Interrupt-Driven Environmental Sensor Node",
+    "difficulty": "beginner",
+    "skills": ["C", "Embedded C & Microcontrollers", "Git & GitHub"],
+    "stack": ["C", "ESP32 / Arduino", "I2C", "UART"],
+    "hours": 9,
+    "milestones": [
+      "Read temperature/humidity sensor over I2C without blocking delays",
+      "Use hardware timer interrupts and debounced button triggers",
+      "Stream structured CSV frames over UART serial monitor"
+    ],
+    "portfolioValue": "Demonstrates clean non-blocking embedded firmware fundamentals.",
+    "folderStructure": "env-sensor-node/\n  src/main.c\n  src/i2c_driver.c\n  docs/wiring.md\n  README.md",
+    "readmeTemplate": "# Environmental Sensor Node\n\nNon-blocking I2C + hardware timer firmware."
+  },
+  {
+    "roleCategory": "Embedded/IoT",
+    "title": "MQTT Smart Energy Monitor with Deep-Sleep Telemetry",
+    "difficulty": "intermediate",
+    "skills": ["Embedded C & Microcontrollers", "IoT Protocols (MQTT / HTTP)", "Networking Basics", "Python"],
+    "stack": ["C", "ESP-IDF", "MQTT", "Python", "Docker"],
+    "hours": 15,
+    "milestones": [
+      "Publish JSON telemetry over MQTT with Last-Will-and-Testament offline alerts",
+      "Implement deep-sleep duty cycling to estimate battery life gains",
+      "Build a lightweight Python subscriber logging metrics to SQLite"
+    ],
+    "portfolioValue": "Connects edge firmware reliably to cloud/local telemetry collectors.",
+    "folderStructure": "mqtt-energy-monitor/\n  firmware/main/\n  collector/subscriber.py\n  README.md",
+    "readmeTemplate": "# MQTT Smart Energy Monitor\n\nLow-power ESP32 telemetry with LWT reliability."
+  },
+  {
+    "roleCategory": "Embedded/IoT",
+    "title": "FreeRTOS Multi-Task Industrial Gateway Firmware",
+    "difficulty": "advanced",
+    "skills": ["RTOS & Hardware Debugging", "Embedded C & Microcontrollers", "C++", "IoT Protocols (MQTT / HTTP)"],
+    "stack": ["C", "FreeRTOS", "ESP32/STM32", "MQTT"],
+    "hours": 20,
+    "milestones": [
+      "Partition sensor acquisition, ring-buffer logging, and network TX into FreeRTOS tasks",
+      "Prevent race conditions using queues/mutexes and hardware watchdog recovery",
+      "Document stack high-water mark profiling and logic-analyzer timing checks"
+    ],
+    "portfolioValue": "Proves concurrency, deterministic timing, and reliability skills for firmware roles.",
+    "folderStructure": "rtos-gateway/\n  main/tasks/\n  main/drivers/\n  docs/timing-analysis.md\n  README.md",
+    "readmeTemplate": "# FreeRTOS Industrial Gateway\n\nQueue-synchronized multi-task firmware with watchdog safety."
+  },
+  {
+    "roleCategory": "AI/ML",
+    "title": "Semantic Resume-to-Role Matcher with Embeddings",
+    "difficulty": "intermediate",
+    "skills": ["Python", "NLP Basics", "Pandas & NumPy", "Model Evaluation", "REST APIs"],
+    "stack": ["Python", "SentenceTransformers", "FastAPI", "NumPy"],
+    "hours": 12,
+    "milestones": [
+      "Normalize skill synonyms and compute cosine similarity over role descriptions",
+      "Combine lexical keyword overlap with embedding similarity scores",
+      "Evaluate top-3 ranking accuracy against labeled sample resumes"
+    ],
+    "portfolioValue": "Directly showcases applied NLP and ranking evaluation metrics.",
+    "folderStructure": "resume-matcher/\n  src/embedder.py\n  src/ranker.py\n  evals/ndcg.py\n  README.md",
+    "readmeTemplate": "# Semantic Resume Matcher\n\nHybrid lexical + embedding ranker evaluated with NDCG@3."
+  },
+  {
+    "roleCategory": "Web",
+    "title": "DSA & Interview Prep Tracker with Spaced Review",
+    "difficulty": "beginner",
+    "skills": ["React", "JavaScript", "Data Structures & Algorithms", "CSS"],
+    "stack": ["React", "TypeScript", "Tailwind CSS"],
+    "hours": 8,
+    "milestones": [
+      "Categorize problems by pattern (Two Pointers, Sliding Window, Trees, DP)",
+      "Compute next review date based on confidence rating",
+      "Display mastery breakdown chart by topic"
+    ],
+    "portfolioValue": "Practical student-built productivity app combining frontend state and DSA taxonomy.",
+    "folderStructure": "dsa-tracker/\n  src/components/\n  src/lib/scheduler.ts\n  README.md",
+    "readmeTemplate": "# DSA Spaced-Review Tracker\n\nPattern-based problem tracker with confidence scheduling."
+  }
+]

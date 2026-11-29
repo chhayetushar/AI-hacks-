@@ -1,0 +1,50 @@
+[
+  {
+    "code": "FIRST_TASK",
+    "name": "First Step Taken",
+    "description": "Completed your very first roadmap task.",
+    "icon": "check-circle"
+  },
+  {
+    "code": "STREAK_7",
+    "name": "7-Day Momentum",
+    "description": "Logged study progress on 7 consecutive days.",
+    "icon": "flame"
+  },
+  {
+    "code": "FIRST_PROJECT",
+    "name": "Builder Unlocked",
+    "description": "Completed your first portfolio project.",
+    "icon": "folder-check"
+  },
+  {
+    "code": "SKILL_LEVEL_UP",
+    "name": "Skill Level Up",
+    "description": "Improved a tracked skill past Intermediate or Advanced.",
+    "icon": "trending-up"
+  },
+  {
+    "code": "ROADMAP_HALFWAY",
+    "name": "Halfway Champion",
+    "description": "Reached 50% completion on your active roadmap.",
+    "icon": "flag"
+  },
+  {
+    "code": "ASSESSMENT_PRO",
+    "name": "Calibrated Learner",
+    "description": "Completed an adaptive skill assessment.",
+    "icon": "clipboard-check"
+  },
+  {
+    "code": "INTERVIEW_READY",
+    "name": "Interview Challenger",
+    "description": "Scored 7/10 or higher on a mock interview answer.",
+    "icon": "mic"
+  },
+  {
+    "code": "GOAL_SETTER",
+    "name": "Direction Locked",
+    "description": "Completed onboarding and selected a target career role.",
+    "icon": "compass"
+  }
+]
