@@ -1,0 +1,146 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Sparkles, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DemoButton } from "@/components/auth/demo-button";
+import { useToast } from "@/components/ui/toast";
+
+function LoginFormInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const [loading, setLoading] = React.useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error?.message ?? "Invalid credentials.");
+        return;
+      }
+      toast({ type: "success", title: "Welcome back!" });
+      const next = searchParams.get("next");
+      const target =
+        next && next.startsWith("/")
+          ? next
+          : data.profile?.completed
+            ? "/dashboard"
+            : "/onboarding";
+      router.push(target);
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[var(--background)] px-4 py-12">
+      <div className="w-full max-w-md space-y-6">
+        <div className="text-center">
+          <Link href="/" className="inline-flex items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary)] text-white shadow-xs">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <span className="text-xl font-bold">PathFinder AI</span>
+          </Link>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Sign in to your account</CardTitle>
+            <CardDescription>
+              Pick up your roadmap, assessments, and skill progress where you left off.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <DemoButton className="w-full" />
+
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-[var(--border)]" />
+              <span className="mx-3 shrink text-xs text-[var(--muted-foreground)]">
+                or continue with email
+              </span>
+              <div className="flex-grow border-t border-[var(--border)]" />
+            </div>
+
+            <form onSubmit={onSubmit} className="space-y-3.5">
+              <div>
+                <label htmlFor="email" className="mb-1 block text-xs font-medium">
+                  Email
+                </label>
+                <Input
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@college.edu"
+                  autoComplete="email"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="password" className="mb-1 block text-xs font-medium">
+                  Password
+                </label>
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                />
+              </div>
+
+              {error && (
+                <p role="alert" className="rounded-lg bg-red-500/10 p-2.5 text-xs text-red-600 dark:text-red-400">
+                  {error}
+                </p>
+              )}
+
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>Sign in</span>
+              </Button>
+            </form>
+
+            <p className="text-center text-xs text-[var(--muted-foreground)]">
+              New to PathFinder AI?{" "}
+              <Link href="/signup" className="font-medium text-[var(--primary)] hover:underline">
+                Create a free account
+              </Link>
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen bg-[var(--background)]" />}>
+      <LoginFormInner />
+    </React.Suspense>
+  );
+}
