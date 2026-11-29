@@ -1,11 +1,10 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AppShell } from "@/components/layout/app-shell";
 
-export const dynamic = "force-dynamic";
-
-export default async function ProtectedAppLayout({
+async function AuthenticatedLayoutContent({
   children,
 }: {
   children: React.ReactNode;
@@ -60,5 +59,23 @@ export default async function ProtectedAppLayout({
     >
       {children}
     </AppShell>
+  );
+}
+
+export default function ProtectedAppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[var(--background)]">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--primary)] border-t-transparent" />
+        </div>
+      }
+    >
+      <AuthenticatedLayoutContent>{children}</AuthenticatedLayoutContent>
+    </Suspense>
   );
 }

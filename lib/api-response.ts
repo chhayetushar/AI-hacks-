@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { ZodError } from "zod";
 
 export type ApiErrorCode =
@@ -30,6 +31,7 @@ export function apiError(
 }
 
 export function handleApiError(err: unknown) {
+  unstable_rethrow(err);
   if (err instanceof ZodError) {
     const firstIssue = err.issues[0];
     return apiError(
