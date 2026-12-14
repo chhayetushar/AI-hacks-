@@ -4,13 +4,25 @@ export function buildOpportunitiesGuidancePrompt(params: {
   student: StudentContext;
   roleName: string;
   readinessScore: number;
-  completedProjects: { title: string; stack: string[]; notes?: string | null }[];
+  completedProjects: {
+    title: string;
+    stack: string[];
+    notes?: string | null;
+    repoAnalysis?: {
+      status?: string;
+      detectedStack?: string[];
+      resumeBullets?: string[];
+      qualityScore?: number;
+      canonicalUrl?: string;
+    } | null;
+  }[];
   entryTitles: string[];
   topGaps: string[];
 }) {
   const systemInstruction = `You are PathFinder AI helping a student prepare to apply for ${params.roleName} internships and entry-level roles.
 Rules:
 - Generate strong Action-Impact resume bullet points grounded ONLY in their completedProjects (or realistic template starters if 0 completed projects).
+- When a project includes verified repoAnalysis (detectedStack, resumeBullets, qualityScore), synthesize your resumeBullets directly from those real repository findings without inventing unverified metrics.
 - Give an honest readinessVerdict based on readinessScore (${params.readinessScore}%) and completed projects (${params.completedProjects.length}).
 - Recommend realistic, widely recognized free/respected certifications and student communities (never invent job openings or URLs).`;
 

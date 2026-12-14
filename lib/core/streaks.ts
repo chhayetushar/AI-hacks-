@@ -10,42 +10,93 @@ export interface BadgeEvaluationInput {
   existingBadgeCodes: string[];
 }
 
-function toUtcDateKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
+export interface StudyHeatmapDay {
+  date: string;
+  count: number;
 }
 
 /**
- * Calculate consecutive day study streak from Activity timestamps.
+ * Clamp JS Date#getTimezoneOffset() minutes (-14h..+14h) and convert a UTC timestamp
+ * into the caller's local YYYY-MM-DD calendar date key.
+ */
+export function toLocalDateKey(date: Date, tzOffsetMinutes = 0): string {
+  const safeOffset = Number.isFinite(tzOffsetMinutes)
+    ? Math.max(-840, Math.min(840, Math.trunc(tzOffsetMinutes)))
+    : 0;
+  const shifted = new Date(date.getTime() - safeOffset * 60_000);
+  return shifted.toISOString().slice(0, 10);
+}
+
+/**
+ * Calculate consecutive day study streak from Activity timestamps in the caller's timezone.
  * Counts today if active today, or starts from yesterday if today has no activity yet.
  */
 export function calculateStreakDays(
   activityDates: Date[],
-  referenceDate: Date = new Date()
+  referenceDate: Date = new Date(),
+  tzOffsetMinutes = 0
 ): number {
   if (activityDates.length === 0) return 0;
 
-  const daySet = new Set(activityDates.map(toUtcDateKey));
-  const cursor = new Date(
-    Date.UTC(
-      referenceDate.getUTCFullYear(),
-      referenceDate.getUTCMonth(),
-      referenceDate.getUTCDate()
-    )
+  const daySet = new Set(
+    activityDates.map((d) => toLocalDateKey(d, tzOffsetMinutes))
   );
+  const todayKey = toLocalDateKey(referenceDate, tzOffsetMinutes);
+  const cursor = new Date(`${todayKey}T00:00:00.000Z`);
 
-  if (!daySet.has(toUtcDateKey(cursor))) {
+  if (!daySet.has(cursor.toISOString().slice(0, 10))) {
     cursor.setUTCDate(cursor.getUTCDate() - 1);
-    if (!daySet.has(toUtcDateKey(cursor))) {
+    if (!daySet.has(cursor.toISOString().slice(0, 10))) {
       return 0;
     }
   }
 
   let streak = 0;
-  while (daySet.has(toUtcDateKey(cursor))) {
+  while (daySet.has(cursor.toISOString().slice(0, 10))) {
     streak += 1;
     cursor.setUTCDate(cursor.getUTCDate() - 1);
   }
   return streak;
+}
+
+/**
+ * Build an ordered daily activity heatmap series covering the trailing `days` (default 365)
+ * local calendar days up to `referenceDate`.
+ */
+export function buildStudyHeatmap(
+  activityDates: Date[],
+  options?: {
+    referenceDate?: Date;
+    tzOffsetMinutes?: number;
+    days?: number;
+  }
+): StudyHeatmapDay[] {
+  const referenceDate = options?.referenceDate ?? new Date();
+  const tzOffsetMinutes = options?.tzOffsetMinutes ?? 0;
+  const totalDays = Math.max(1, Math.min(371, options?.days ?? 365));
+
+  const counts = new Map<string, number>();
+  for (const d of activityDates) {
+    const key = toLocalDateKey(d, tzOffsetMinutes);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+
+  const endKey = toLocalDateKey(referenceDate, tzOffsetMinutes);
+  const endCursor = new Date(`${endKey}T00:00:00.000Z`);
+  const startCursor = new Date(endCursor.getTime());
+  startCursor.setUTCDate(startCursor.getUTCDate() - (totalDays - 1));
+
+  const series: StudyHeatmapDay[] = [];
+  const cursor = new Date(startCursor.getTime());
+  for (let i = 0; i < totalDays; i++) {
+    const key = cursor.toISOString().slice(0, 10);
+    series.push({
+      date: key,
+      count: counts.get(key) ?? 0,
+    });
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return series;
 }
 
 /**

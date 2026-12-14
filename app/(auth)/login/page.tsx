@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DemoButton } from "@/components/auth/demo-button";
 import { useToast } from "@/components/ui/toast";
+import { isSafeInternalRedirect } from "@/lib/validators/auth";
 
 function LoginFormInner() {
   const router = useRouter();
@@ -36,12 +37,11 @@ function LoginFormInner() {
       }
       toast({ type: "success", title: "Welcome back!" });
       const next = searchParams.get("next");
-      const target =
-        next && next.startsWith("/")
-          ? next
-          : data.profile?.completed
-            ? "/dashboard"
-            : "/onboarding";
+      const target = isSafeInternalRedirect(next)
+        ? next
+        : data.profile?.completed
+          ? "/dashboard"
+          : "/onboarding";
       router.push(target);
       router.refresh();
     } catch {

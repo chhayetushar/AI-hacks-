@@ -13,6 +13,20 @@ export interface QuizQuestionItem {
   explanation: string;
 }
 
+export type PublicQuizQuestionItem = Omit<
+  QuizQuestionItem,
+  "correctIndex" | "explanation"
+>;
+
+export function sanitizeQuizQuestionForClient(
+  q: QuizQuestionItem
+): PublicQuizQuestionItem {
+  const { correctIndex: _correctIndex, explanation: _explanation, ...pub } = q;
+  void _correctIndex;
+  void _explanation;
+  return pub;
+}
+
 export interface QuizAnswerSubmission {
   questionId: string;
   skillSlug: string;
@@ -67,12 +81,14 @@ export function getNextDifficulty(
 /**
  * Pick an unseen question matching target difficulty, falling back to adjacent difficulties.
  */
-export function selectNextAdaptiveQuestion(params: {
+export function selectNextAdaptiveQuestion<
+  T extends Pick<QuizQuestionItem, "id" | "skillSlug" | "difficulty">
+>(params: {
   skillSlug: string;
   targetDifficulty: Difficulty;
   askedIds: Set<string>;
-  pool: QuizQuestionItem[];
-}): QuizQuestionItem | null {
+  pool: T[];
+}): T | null {
   const candidates = params.pool.filter(
     (q) =>
       q.skillSlug.toLowerCase() === params.skillSlug.toLowerCase() &&
@@ -190,4 +206,43 @@ export function scoreAssessmentSubmission(
       : 0;
 
   return { overallScore, bySkill };
+}
+
+/**
+ * Grade quiz submissions strictly against server-stored session questions by questionId.
+ * Deduplicates duplicate questionIds and ignores client-provided metadata or answer keys.
+ */
+export function gradeQuizSessionAnswers(params: {
+  sessionQuestions: QuizQuestionItem[];
+  submissions: { questionId: string; selectedIndex: number }[];
+  selfLevelBySlug: Record<string, number>;
+}): {
+  overallScore: number;
+  bySkill: SkillAssessmentOutcome[];
+  verifiedAnswers: QuizAnswerSubmission[];
+} {
+  const questionById = new Map(params.sessionQuestions.map((q) => [q.id, q]));
+  const seen = new Set<string>();
+  const verifiedAnswers: QuizAnswerSubmission[] = [];
+
+  for (const sub of params.submissions) {
+    if (seen.has(sub.questionId)) continue;
+    const q = questionById.get(sub.questionId);
+    if (!q) continue;
+    seen.add(sub.questionId);
+    verifiedAnswers.push({
+      questionId: q.id,
+      skillSlug: q.skillSlug,
+      skillName: q.skillName,
+      difficulty: q.difficulty,
+      selectedIndex: sub.selectedIndex,
+      correctIndex: q.correctIndex,
+    });
+  }
+
+  const scored = scoreAssessmentSubmission(verifiedAnswers, params.selfLevelBySlug);
+  return {
+    ...scored,
+    verifiedAnswers,
+  };
 }

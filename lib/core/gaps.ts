@@ -176,35 +176,109 @@ export function computeSkillGaps(
   };
 }
 
-/**
- * Role-Readiness Simulator (F10.3):
- * Projects readiness score if the student completes planned roadmap hours per skill.
- */
-export function simulateProjectedReadiness(params: {
+export interface SimulateReadinessInput {
   requirements: RoleSkillRequirement[];
   userSkills: SkillCoverageInput[];
-  plannedHoursBySkillSlug: Record<string, number>;
-}): {
+  plannedHoursBySkillSlug?: Record<string, number>;
+  assumedLearnedSlugs?: string[];
+  weeklyHours?: number;
+  timelineWeeks?: number;
+}
+
+export interface SimulateReadinessResult {
   currentReadiness: number;
   projectedReadiness: number;
   delta: number;
-} {
-  const current = computeSkillGaps(params.requirements, params.userSkills).readinessScore;
+  remainingGapHours: number;
+  remainingGaps: ComputedGapItem[];
+  perSkillComparison: {
+    skill: string;
+    skillSlug: string;
+    current: number;
+    projected: number;
+    required: number;
+    assumedLearned: boolean;
+  }[];
+}
+
+/**
+ * Pure What-If Simulator helper:
+ * Computes current vs projected readiness given optional toggled "assumed learned" skills
+ * and weeklyHours * timelineWeeks budget (or explicit plannedHoursBySkillSlug).
+ */
+export function simulateReadiness(
+  params: SimulateReadinessInput
+): SimulateReadinessResult {
+  const currentSummary = computeSkillGaps(params.requirements, params.userSkills);
+  const current = currentSummary.readinessScore;
   const userMap = new Map(
     params.userSkills.map((u) => [u.skillSlug.toLowerCase(), u])
   );
+  const assumedSet = new Set(
+    (params.assumedLearnedSlugs ?? []).map((s) => s.toLowerCase())
+  );
 
-  const simulatedSkills: SkillCoverageInput[] = params.requirements.map((req) => {
-    const existing = userMap.get(req.skillSlug.toLowerCase());
-    const baseScore = existing?.finalScore ?? 0;
-    const hours = params.plannedHoursBySkillSlug[req.skillSlug.toLowerCase()] ?? 0;
-    // Roughly 2.2 readiness points gained per focused hour, capped at max(requiredLevel, baseScore)
-    const gained = hours > 0 ? Math.min(48, Math.round(hours * 2.2)) : 0;
-    const projectedScore = clamp(
-      Math.min(Math.max(req.requiredLevel, baseScore), baseScore + gained),
+  // Ordered remaining gaps exclude any skill the student toggles as assumed-learned
+  const remainingGaps = currentSummary.gaps.filter(
+    (g) => !assumedSet.has(g.skillSlug.toLowerCase())
+  );
+  const remainingGapHours = remainingGaps.reduce(
+    (sum, g) => sum + g.estimatedHours,
+    0
+  );
+
+  // If weeklyHours & timelineWeeks are provided, allocate effective study hours across remaining gaps in prerequisite order
+  const effectiveHoursBySlug: Record<string, number> = {};
+  if (
+    typeof params.weeklyHours === "number" &&
+    typeof params.timelineWeeks === "number"
+  ) {
+    // Account for ~20% review/capstone overhead inside total weekly hours budget
+    let remainingBudget = Math.max(
       0,
-      100
+      params.weeklyHours * params.timelineWeeks * 0.8
     );
+    for (const g of remainingGaps) {
+      if (remainingBudget <= 0) break;
+      const allocated = Math.min(g.estimatedHours, remainingBudget);
+      effectiveHoursBySlug[g.skillSlug.toLowerCase()] = allocated;
+      remainingBudget -= allocated;
+    }
+  } else if (params.plannedHoursBySkillSlug) {
+    for (const [slug, hrs] of Object.entries(params.plannedHoursBySkillSlug)) {
+      effectiveHoursBySlug[slug.toLowerCase()] = hrs;
+    }
+  }
+
+  const perSkillComparison: SimulateReadinessResult["perSkillComparison"] = [];
+  const simulatedSkills: SkillCoverageInput[] = params.requirements.map((req) => {
+    const slugLower = req.skillSlug.toLowerCase();
+    const existing = userMap.get(slugLower);
+    const baseScore = clamp(existing?.finalScore ?? 0, 0, 100);
+    const isAssumed = assumedSet.has(slugLower);
+
+    let projectedScore: number;
+    if (isAssumed) {
+      projectedScore = Math.max(baseScore, req.requiredLevel);
+    } else {
+      const hours = effectiveHoursBySlug[slugLower] ?? 0;
+      const gained = hours > 0 ? Math.min(48, Math.round(hours * 2.2)) : 0;
+      projectedScore = clamp(
+        Math.min(Math.max(req.requiredLevel, baseScore), baseScore + gained),
+        0,
+        100
+      );
+    }
+
+    perSkillComparison.push({
+      skill: req.skillName,
+      skillSlug: req.skillSlug,
+      current: Math.round(baseScore),
+      projected: Math.round(projectedScore),
+      required: req.requiredLevel,
+      assumedLearned: isAssumed,
+    });
+
     return {
       skillSlug: req.skillSlug,
       skillName: req.skillName,
@@ -221,5 +295,29 @@ export function simulateProjectedReadiness(params: {
     currentReadiness: current,
     projectedReadiness,
     delta: Math.max(0, projectedReadiness - current),
+    remainingGapHours,
+    remainingGaps,
+    perSkillComparison,
+  };
+}
+
+/**
+ * Role-Readiness Simulator (F10.3):
+ * Projects readiness score if the student completes planned roadmap hours per skill.
+ */
+export function simulateProjectedReadiness(params: {
+  requirements: RoleSkillRequirement[];
+  userSkills: SkillCoverageInput[];
+  plannedHoursBySkillSlug: Record<string, number>;
+}): {
+  currentReadiness: number;
+  projectedReadiness: number;
+  delta: number;
+} {
+  const res = simulateReadiness(params);
+  return {
+    currentReadiness: res.currentReadiness,
+    projectedReadiness: res.projectedReadiness,
+    delta: res.delta,
   };
 }

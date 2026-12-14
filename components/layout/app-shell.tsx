@@ -24,6 +24,7 @@ import { JourneyStepper, type JourneyStatus } from "@/components/layout/journey-
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MentorDrawer } from "@/components/ai/mentor-drawer";
+import { StudyMiniTimer } from "@/components/timer/focus-timer";
 
 export interface ShellUser {
   id: string;
@@ -236,6 +237,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <StudyMiniTimer />
             <ThemeToggle />
             <Button
               type="button"
@@ -249,10 +251,10 @@ export function AppShell({
             </Button>
             <Link
               href="/profile"
-              className="flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)] px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--accent)] sm:gap-2 sm:px-3"
+              className="flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)] px-2 py-1 text-xs font-medium hover:bg-[var(--accent)] sm:gap-2 sm:px-3 sm:py-1.5"
             >
               <UserCircle className="h-4 w-4 shrink-0 text-[var(--primary)]" />
-              <span className="max-w-[74px] truncate sm:max-w-[120px]">{user.name}</span>
+              <span className="max-w-[48px] truncate sm:max-w-[120px]">{user.name}</span>
             </Link>
           </div>
         </header>

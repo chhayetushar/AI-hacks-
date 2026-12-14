@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { callGeminiStructured } from "@/lib/ai/client";
 import { checkAiRateLimit } from "@/lib/ai/rate-limit";
 import { buildStudentContext } from "@/lib/ai/sanitize";
@@ -18,13 +19,13 @@ const evalSchema = z.object({
   answer: z.string().trim().min(10, "Write at least a couple of sentences to evaluate.").max(2500),
 });
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const body = await request.json();
     const input = evalSchema.parse(body);
 
-    const rate = checkAiRateLimit(session.userId);
+    const rate = await checkAiRateLimit(session.userId);
     if (!rate.allowed) {
       return apiError("RATE_LIMITED", `Rate limit reached. Retry in ${rate.retryAfterSeconds}s.`, 429);
     }
@@ -111,4 +112,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

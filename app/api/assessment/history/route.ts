@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 
-export async function GET() {
+export const GET = withApiContext(async function GET() {
   try {
     const session = await requireSessionUser();
     const attempts = await prisma.assessmentAttempt.findMany({
@@ -19,4 +20,4 @@ export async function GET() {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

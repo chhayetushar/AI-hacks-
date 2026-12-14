@@ -1,5 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
+import { getEnv } from "@/lib/env";
+import { logger } from "@/lib/logger";
 import { buildAiCacheKey, getCachedAiOutput, setCachedAiOutput } from "@/lib/ai/cache";
 
 export type AiSource = "ai" | "cache" | "fallback";
@@ -12,18 +14,39 @@ export interface AiExecutionResult<T> {
 }
 
 const REQUEST_TIMEOUT_MS = 25_000;
+const warnedNotFoundModels = new Set<string>();
+
+export function resetModelNotFoundWarningsForTests(): void {
+  warnedNotFoundModels.clear();
+}
+
+export function isModelNotFoundError(err: unknown): boolean {
+  if (!err || typeof err !== "object") {
+    return typeof err === "string" && /not\s*found|not_found|404/i.test(err);
+  }
+  const maybe = err as { message?: unknown; status?: unknown; code?: unknown };
+  if (maybe.status === 404 || maybe.code === "NOT_FOUND" || maybe.code === 404) {
+    return true;
+  }
+  const msg = typeof maybe.message === "string" ? maybe.message : "";
+  return /not\s*found|not_found|does not exist|unsupported model|\b404\b/i.test(msg);
+}
+
+function logModelNotFoundOnce(model: string): void {
+  if (warnedNotFoundModels.has(model)) return;
+  warnedNotFoundModels.add(model);
+  logger.warn(
+    `[AI_MODEL_NOT_FOUND] Configured GEMINI_MODEL "${model}" returned not found; falling back to deterministic offline logic.`,
+    { feature: "gemini_client", model }
+  );
+}
 
 export function getGeminiModelName(): string {
-  const configured = process.env.GEMINI_MODEL?.trim();
-  // Replace deprecated legacy model strings automatically per Gemini API guidelines
-  if (!configured || /gemini-(1\.5|2\.0|2\.5)/i.test(configured)) {
-    return "gemini-4-hydrogen";
-  }
-  return configured;
+  return getEnv().GEMINI_MODEL;
 }
 
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = getEnv().GEMINI_API_KEY;
   if (!apiKey) return null;
   return new GoogleGenAI({ apiKey });
 }
@@ -92,9 +115,11 @@ export async function callGeminiStructured<T>(params: {
     const cached = await getCachedAiOutput(cacheKey, params.schema);
     if (cached !== null) {
       const latencyMs = Date.now() - start;
-      console.info(
-        `[AI] feature=${params.feature} source=cache latency=${latencyMs}ms`
-      );
+      logger.info("[AI] cache hit", {
+        feature: params.feature,
+        source: "cache",
+        latencyMs,
+      });
       return { data: cached, source: "cache", latencyMs, model };
     }
   }
@@ -103,9 +128,12 @@ export async function callGeminiStructured<T>(params: {
   if (!client) {
     const data = await params.fallback();
     const latencyMs = Date.now() - start;
-    console.info(
-      `[AI] feature=${params.feature} source=fallback reason=missing_api_key latency=${latencyMs}ms`
-    );
+    logger.info("[AI] fallback used", {
+      feature: params.feature,
+      source: "fallback",
+      reason: "missing_api_key",
+      latencyMs,
+    });
     return { data, source: "fallback", latencyMs, model };
   }
 
@@ -138,38 +166,67 @@ export async function callGeminiStructured<T>(params: {
       );
 
       const rawText = interaction.output_text ?? "";
-      const parsedJson = extractJsonText(rawText);
+      let parsedJson: unknown;
+      try {
+        parsedJson = extractJsonText(rawText);
+      } catch (parseErr) {
+        if (parseErr instanceof SyntaxError) {
+          lastValidationError = `Invalid JSON syntax: ${parseErr.message}`;
+          logger.warn("[AI] malformed JSON syntax retry", {
+            feature: params.feature,
+            jsonRetry: attempt + 1,
+            error: lastValidationError,
+          });
+          continue;
+        }
+        throw parseErr;
+      }
       const validated = params.schema.safeParse(parsedJson);
 
       if (validated.success) {
         await setCachedAiOutput(cacheKey, params.feature, validated.data);
         const latencyMs = Date.now() - start;
-        console.info(
-          `[AI] feature=${params.feature} source=ai attempt=${attempt + 1} model=${model} latency=${latencyMs}ms`
-        );
+        logger.info("[AI] structured response completed", {
+          feature: params.feature,
+          source: "ai",
+          attempt: attempt + 1,
+          model,
+          latencyMs,
+        });
         return { data: validated.data, source: "ai", latencyMs, model };
       }
 
       lastValidationError = validated.error.issues
         .map((i) => `${i.path.join(".")}: ${i.message}`)
         .join("; ");
-      console.warn(
-        `[AI] feature=${params.feature} validation_retry=${attempt + 1} error=${lastValidationError}`
-      );
+      logger.warn("[AI] schema validation retry", {
+        feature: params.feature,
+        validationRetry: attempt + 1,
+        error: lastValidationError,
+      });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Unknown Gemini error";
-      console.warn(
-        `[AI] feature=${params.feature} attempt=${attempt + 1} failed=${msg}`
-      );
+      if (isModelNotFoundError(err)) {
+        logModelNotFoundOnce(model);
+      } else {
+        const msg = err instanceof Error ? err.message : "Unknown Gemini error";
+        logger.warn("[AI] structured call failed", {
+          feature: params.feature,
+          attempt: attempt + 1,
+          error: msg,
+        });
+      }
       break;
     }
   }
 
   const data = await params.fallback();
   const latencyMs = Date.now() - start;
-  console.info(
-    `[AI] feature=${params.feature} source=fallback reason=ai_error_or_invalid latency=${latencyMs}ms`
-  );
+  logger.info("[AI] fallback used", {
+    feature: params.feature,
+    source: "fallback",
+    reason: "ai_error_or_invalid",
+    latencyMs,
+  });
   return { data, source: "fallback", latencyMs, model };
 }
 
@@ -198,9 +255,12 @@ export async function streamGeminiMentor(params: {
           await new Promise((r) => setTimeout(r, 12));
         }
         if (params.onComplete) await params.onComplete(text, "fallback");
-        console.info(
-          `[AI] feature=mentor_chat source=fallback reason=missing_api_key latency=${Date.now() - start}ms`
-        );
+        logger.info("[AI] mentor stream fallback", {
+          feature: "mentor_chat",
+          source: "fallback",
+          reason: "missing_api_key",
+          latencyMs: Date.now() - start,
+        });
         controller.close();
       },
     });
@@ -240,13 +300,23 @@ export async function streamGeminiMentor(params: {
           throw new Error("Empty mentor stream");
         }
         if (params.onComplete) await params.onComplete(full, "ai");
-        console.info(
-          `[AI] feature=mentor_chat source=ai model=${model} latency=${Date.now() - start}ms`
-        );
+        logger.info("[AI] mentor stream completed", {
+          feature: "mentor_chat",
+          source: "ai",
+          model,
+          latencyMs: Date.now() - start,
+        });
         controller.close();
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "stream error";
-        console.warn(`[AI] feature=mentor_chat stream_fallback=${msg}`);
+        if (isModelNotFoundError(err)) {
+          logModelNotFoundOnce(model);
+        } else {
+          const msg = err instanceof Error ? err.message : "stream error";
+          logger.warn("[AI] mentor stream fallback", {
+            feature: "mentor_chat",
+            error: msg,
+          });
+        }
         if (collected.length === 0) {
           const fallback = params.fallbackText();
           controller.enqueue(encoder.encode(fallback));

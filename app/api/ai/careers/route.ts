@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { computeRoleFits } from "@/lib/core/fit";
 import { callGeminiStructured } from "@/lib/ai/client";
 import { checkAiRateLimit } from "@/lib/ai/rate-limit";
@@ -21,37 +22,48 @@ const careerRequestSchema = z
   })
   .optional();
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const rawBody = await request.json().catch(() => ({}));
     const body = careerRequestSchema.parse(rawBody) ?? {};
 
-    // Handle "Try-before-you-commit" intro completion for unsure students
+    // Handle "Try-before-you-commit" intro completion for unsure students (award +25 XP once per role)
     if (body.completedTryModuleRoleId) {
       const exploredRole = await prisma.role.findUnique({
         where: { id: body.completedTryModuleRoleId },
       });
       if (exploredRole) {
-        await prisma.activity.create({
-          data: {
-            userId: session.userId,
-            type: "try_module_done",
-            meta: {
-              roleId: exploredRole.id,
-              roleName: exploredRole.name,
-              category: exploredRole.category,
-            } as Prisma.InputJsonValue,
-          },
-        });
-        await prisma.user.update({
-          where: { id: session.userId },
-          data: { xp: { increment: 25 } },
+        await prisma.$transaction(async (tx) => {
+          const priorActivities = await tx.activity.findMany({
+            where: { userId: session.userId, type: "try_module_done" },
+            select: { meta: true },
+          });
+          const alreadyRewarded = priorActivities.some(
+            (a) => (a.meta as { roleId?: string } | null)?.roleId === exploredRole.id
+          );
+          if (!alreadyRewarded) {
+            await tx.activity.create({
+              data: {
+                userId: session.userId,
+                type: "try_module_done",
+                meta: {
+                  roleId: exploredRole.id,
+                  roleName: exploredRole.name,
+                  category: exploredRole.category,
+                } as Prisma.InputJsonValue,
+              },
+            });
+            await tx.user.update({
+              where: { id: session.userId },
+              data: { xp: { increment: 25 } },
+            });
+          }
         });
       }
     }
 
-    const rate = checkAiRateLimit(session.userId);
+    const rate = await checkAiRateLimit(session.userId);
     if (!rate.allowed) {
       return apiError(
         "RATE_LIMITED",
@@ -73,7 +85,6 @@ export async function POST(request: Request) {
         prisma.activity.findMany({
           where: { userId: session.userId, type: "try_module_done" },
           orderBy: { createdAt: "desc" },
-          take: 5,
         }),
         prisma.project.findMany({
           where: { difficulty: "beginner" },
@@ -228,4 +239,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

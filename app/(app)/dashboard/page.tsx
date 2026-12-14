@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
   Flame,
@@ -31,8 +33,15 @@ import {
   SkillsRadarChart,
   WeeklyCompletionBarChart,
 } from "@/components/charts/skill-charts";
+import { StudyHeatmap, type StudyHeatmapDayItem } from "@/components/charts/study-heatmap";
 import { OfflineModeBadge } from "@/components/ai/explainability";
+import { FocusTimer } from "@/components/timer/focus-timer";
 import { useToast } from "@/components/ui/toast";
+import {
+  dashboardKeys,
+  roadmapKeys,
+  studySessionKeys,
+} from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
 interface DashboardPayload {
@@ -73,6 +82,11 @@ interface DashboardPayload {
     milestone: string;
     completed: boolean;
   }[];
+  studyHeatmap?: {
+    days: StudyHeatmapDayItem[];
+    totalActivities: number;
+    activeDays: number;
+  };
   badges: {
     id: string;
     code: string;
@@ -94,52 +108,58 @@ interface WeeklyInsight {
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [loading, setLoading] = React.useState(true);
-  const [data, setData] = React.useState<DashboardPayload | null>(null);
-  const [insight, setInsight] = React.useState<WeeklyInsight | null>(null);
-  const [insightSource, setInsightSource] = React.useState<"ai" | "cache" | "fallback">("ai");
   const [hoursInput, setHoursInput] = React.useState("");
   const [completingTask, setCompletingTask] = React.useState(false);
   const [checkingIn, setCheckingIn] = React.useState(false);
   const [adapting, setAdapting] = React.useState(false);
 
+  const dashboardQuery = useQuery<DashboardPayload>({
+    queryKey: dashboardKeys.detail,
+    queryFn: async () => {
+      const tzOffset = new Date().getTimezoneOffset();
+      const res = await fetch(`/api/dashboard?tzOffset=${tzOffset}`);
+      if (!res.ok) {
+        throw new Error("Could not load dashboard metrics.");
+      }
+      return (await res.json()) as DashboardPayload;
+    },
+  });
+
+  const insightQuery = useQuery<{
+    insight: WeeklyInsight;
+    source?: "ai" | "cache" | "fallback";
+  } | null>({
+    queryKey: dashboardKeys.insight,
+    queryFn: async () => {
+      const res = await fetch("/api/insights/weekly", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) return null;
+      return (await res.json()) as {
+        insight: WeeklyInsight;
+        source?: "ai" | "cache" | "fallback";
+      };
+    },
+  });
+
+  const data = dashboardQuery.data ?? null;
+  const loading = dashboardQuery.isLoading;
+  const insight = insightQuery.data?.insight ?? null;
+  const insightSource = insightQuery.data?.source ?? "ai";
+
   const reloadDashboard = React.useCallback(async () => {
-    const res = await fetch("/api/dashboard");
-    if (res.ok) {
-      const json = (await res.json()) as DashboardPayload;
-      setData(json);
-    }
-  }, []);
-
-  React.useEffect(() => {
-    let active = true;
-    fetch("/api/dashboard")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (active && d) setData(d);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    fetch("/api/insights/weekly", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((res) => {
-        if (active && res?.insight) {
-          setInsight(res.insight);
-          setInsightSource(res.source ?? "ai");
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      queryClient.invalidateQueries({ queryKey: roadmapKeys.all }),
+      queryClient.invalidateQueries({ queryKey: studySessionKeys.all }),
+    ]);
+    router.refresh();
+  }, [queryClient, router]);
 
   async function handleCompleteNextTask() {
     if (!data?.nextStepTask) return;
@@ -183,7 +203,10 @@ export default function DashboardPage() {
       const res = await fetch("/api/dashboard/checkin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ hours: 1 }),
+        body: JSON.stringify({
+          hours: 1,
+          tzOffset: new Date().getTimezoneOffset(),
+        }),
       });
       const json = await res.json();
       if (res.ok) {
@@ -462,6 +485,9 @@ export default function DashboardPage() {
         </Card>
       </div>
 
+      {/* Live Focus Timer */}
+      <FocusTimer compact />
+
       {/* AI Weekly Insight */}
       {insight && (
         <Card>
@@ -546,6 +572,25 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* 52-Week Study Heatmap */}
+      {data.studyHeatmap && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Study Activity Heatmap</CardTitle>
+            <CardDescription>
+              Daily check-ins, completed tasks, quizzes, and mock interviews over the past year
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <StudyHeatmap
+              days={data.studyHeatmap.days}
+              totalActivities={data.studyHeatmap.totalActivities}
+              activeDays={data.studyHeatmap.activeDays}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Milestones & Badges + Quick Links */}
       <div className="grid gap-6 lg:grid-cols-2">

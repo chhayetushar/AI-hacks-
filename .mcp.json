@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"Apper": {
+			"type": "http",
+			"url": "https://mcp.apper.io/v1.1/connect"
+		}
+	}
+}

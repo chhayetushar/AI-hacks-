@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import {
   buildSimulatorAndComparison,
   loadUserRoleGapInputs,
 } from "@/lib/gap-service";
 
-export async function GET(request: Request) {
+export const GET = withApiContext(async function GET(request: Request) {
   try {
     const session = await requireSessionUser();
     const { searchParams } = new URL(request.url);
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
       skillCoverage: inputs.skillCoverage,
       toRequirements: inputs.toRequirements,
       compareRoleId,
+      profile: inputs.profile,
     });
 
     return NextResponse.json({
@@ -41,10 +43,11 @@ export async function GET(request: Request) {
       hasReport: Boolean(latest),
       analysis: latest?.data ?? null,
       simulation: extras.simulation,
+      simulatorInputs: extras.simulatorInputs,
       comparison: extras.comparison,
       roles: inputs.roles.map((r) => ({ id: r.id, name: r.name, slug: r.slug })),
     });
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

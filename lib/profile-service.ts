@@ -27,27 +27,58 @@ export async function syncUserSkills(
     const cleanName = item.name.trim();
     if (!cleanName) continue;
 
-    let skill = item.skillId
+    const foundById = item.skillId
       ? await prisma.skill.findUnique({ where: { id: item.skillId } })
       : null;
+    let skill =
+      foundById && (!foundById.createdByUserId || foundById.createdByUserId === userId)
+        ? foundById
+        : null;
 
     if (!skill) {
-      const candidateSlug = slugify(cleanName);
       skill = await prisma.skill.findFirst({
         where: {
-          OR: [{ slug: candidateSlug }, { name: cleanName }],
+          AND: [
+            { OR: [{ createdByUserId: null }, { createdByUserId: userId }] },
+            { name: { equals: cleanName, mode: "insensitive" } },
+          ],
         },
       });
     }
 
     if (!skill) {
+      const candidateSlug = slugify(cleanName);
+      if (candidateSlug) {
+        const bySlug = await prisma.skill.findUnique({
+          where: { slug: candidateSlug },
+        });
+        if (
+          bySlug &&
+          (!bySlug.createdByUserId || bySlug.createdByUserId === userId) &&
+          bySlug.name.toLowerCase() === cleanName.toLowerCase()
+        ) {
+          skill = bySlug;
+        }
+      }
+    }
+
+    if (!skill) {
       const baseSlug = slugify(cleanName) || `custom-${Date.now()}`;
+      let candidateSlug = baseSlug;
+      const slugTaken = await prisma.skill.findUnique({
+        where: { slug: candidateSlug },
+        select: { id: true },
+      });
+      if (slugTaken) {
+        candidateSlug = `${baseSlug}-${userId.slice(-6)}-${Date.now().toString(36)}`;
+      }
       skill = await prisma.skill.create({
         data: {
           name: cleanName,
-          slug: baseSlug,
+          slug: candidateSlug,
           category: "Custom",
           description: `Student-added custom skill: ${cleanName}`,
+          createdByUserId: userId,
           aliases: [] as Prisma.InputJsonValue,
           prerequisites: [] as Prisma.InputJsonValue,
           resources: [

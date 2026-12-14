@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Map,
   Sparkles,
@@ -32,7 +34,13 @@ import { Badge } from "@/components/ui/badge";
 import { Progress, Skeleton } from "@/components/ui/progress";
 import { Dialog } from "@/components/ui/dialog";
 import { OfflineModeBadge } from "@/components/ai/explainability";
+import { FocusTimer } from "@/components/timer/focus-timer";
 import { useToast } from "@/components/ui/toast";
+import {
+  dashboardKeys,
+  roadmapKeys,
+  studySessionKeys,
+} from "@/lib/query-keys";
 import { getResourceHref, type CuratedResource } from "@/lib/resources";
 import { cn } from "@/lib/utils";
 
@@ -100,37 +108,50 @@ const TASK_TYPE_ICON = {
   review: RotateCcw,
 };
 
+interface RoadmapApiPayload {
+  roadmap: RoadmapData | null;
+  isReadOnlyVersion: boolean;
+  versions: VersionSummary[];
+  roles: { id: string; name: string }[];
+  defaults?: { roleId: string; hoursPerWeek: number; timelineWeeks: number };
+  realityCheck?: {
+    feasible: boolean;
+    warningMessage: string | null;
+    recommendedWeeks: number;
+  } | null;
+  peerBenchmark?: {
+    typicalWeeks: number;
+    note: string;
+  } | null;
+  adaptationTrigger?: {
+    shouldAdapt: boolean;
+    reasons: string[];
+    mode: string;
+  } | null;
+  changesExplanation?: string | null;
+  source?: "ai" | "cache" | "fallback";
+}
+
 export default function RoadmapPage() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const [loading, setLoading] = React.useState(true);
+  const [selectedVersionId, setSelectedVersionId] = React.useState<string | null>(
+    null
+  );
   const [generating, setGenerating] = React.useState(false);
   const [adapting, setAdapting] = React.useState(false);
   const [genStage, setGenStage] = React.useState("Aligning skill prerequisites…");
   const [source, setSource] = React.useState<"ai" | "cache" | "fallback">("ai");
 
-  const [roadmap, setRoadmap] = React.useState<RoadmapData | null>(null);
-  const [isReadOnly, setIsReadOnly] = React.useState(false);
-  const [versions, setVersions] = React.useState<VersionSummary[]>([]);
-  const [roles, setRoles] = React.useState<{ id: string; name: string }[]>([]);
-  const [roleId, setRoleId] = React.useState("");
-  const [hoursPerWeek, setHoursPerWeek] = React.useState(10);
-  const [timelineWeeks, setTimelineWeeks] = React.useState(12);
-
-  const [realityCheck, setRealityCheck] = React.useState<{
-    feasible: boolean;
-    warningMessage: string | null;
-    recommendedWeeks: number;
-  } | null>(null);
-  const [peerBenchmark, setPeerBenchmark] = React.useState<{
-    typicalWeeks: number;
-    note: string;
-  } | null>(null);
-  const [adaptationTrigger, setAdaptationTrigger] = React.useState<{
-    shouldAdapt: boolean;
-    reasons: string[];
-    mode: string;
-  } | null>(null);
+  const [draftRoleId, setDraftRoleId] = React.useState<string | null>(null);
+  const [draftHoursPerWeek, setDraftHoursPerWeek] = React.useState<number | null>(
+    null
+  );
+  const [draftTimelineWeeks, setDraftTimelineWeeks] = React.useState<number | null>(
+    null
+  );
 
   const [openWeeks, setOpenWeeks] = React.useState<Record<number, boolean>>({
     1: true,
@@ -139,41 +160,38 @@ export default function RoadmapPage() {
   });
   const [skipTaskModal, setSkipTaskModal] = React.useState<TaskItem | null>(null);
   const [skipReason, setSkipReason] = React.useState("");
-  const [showBuilder, setShowBuilder] = React.useState(false);
+  const [showBuilderOverride, setShowBuilderOverride] = React.useState<
+    boolean | null
+  >(null);
 
-  const applyPayload = React.useCallback((data: Record<string, unknown>) => {
-    setRoadmap((data.roadmap as RoadmapData | null) ?? null);
-    setIsReadOnly(Boolean(data.isReadOnlyVersion));
-    setVersions((data.versions as VersionSummary[]) ?? []);
-    setRoles((data.roles as { id: string; name: string }[]) ?? []);
-    setRealityCheck((data.realityCheck as typeof realityCheck) ?? null);
-    setPeerBenchmark((data.peerBenchmark as typeof peerBenchmark) ?? null);
-    setAdaptationTrigger((data.adaptationTrigger as typeof adaptationTrigger) ?? null);
-    const defaults = data.defaults as
-      | { roleId: string; hoursPerWeek: number; timelineWeeks: number }
-      | undefined;
-    if (defaults) {
-      setRoleId((prev) => prev || defaults.roleId);
-      setHoursPerWeek(defaults.hoursPerWeek);
-      setTimelineWeeks(defaults.timelineWeeks);
-    }
-    if (!data.roadmap) setShowBuilder(true);
-  }, []);
+  const roadmapQuery = useQuery<RoadmapApiPayload>({
+    queryKey: roadmapKeys.active(selectedVersionId),
+    queryFn: async () => {
+      const url = selectedVersionId
+        ? `/api/roadmap/active?versionId=${encodeURIComponent(selectedVersionId)}`
+        : "/api/roadmap/active";
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error("Could not load roadmap.");
+      }
+      return (await res.json()) as RoadmapApiPayload;
+    },
+  });
 
-  React.useEffect(() => {
-    let active = true;
-    fetch("/api/roadmap/active")
-      .then((r) => r.json())
-      .then((data) => {
-        if (active) applyPayload(data);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [applyPayload]);
+  const payload = roadmapQuery.data;
+  const loading = roadmapQuery.isLoading;
+  const roadmap = payload?.roadmap ?? null;
+  const isReadOnly = Boolean(payload?.isReadOnlyVersion);
+  const versions = payload?.versions ?? [];
+  const roles = payload?.roles ?? [];
+  const realityCheck = payload?.realityCheck ?? null;
+  const peerBenchmark = payload?.peerBenchmark ?? null;
+  const adaptationTrigger = payload?.adaptationTrigger ?? null;
+  const roleId = draftRoleId ?? payload?.defaults?.roleId ?? "";
+  const hoursPerWeek = draftHoursPerWeek ?? payload?.defaults?.hoursPerWeek ?? 10;
+  const timelineWeeks =
+    draftTimelineWeeks ?? payload?.defaults?.timelineWeeks ?? 12;
+  const showBuilder = showBuilderOverride ?? (!loading && !roadmap);
 
   async function handleGenerate(e: React.FormEvent) {
     e.preventDefault();
@@ -193,7 +211,9 @@ export default function RoadmapPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roleId, hoursPerWeek, timelineWeeks, refresh: true }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as RoadmapApiPayload & {
+        error?: { message?: string };
+      };
       if (!res.ok) {
         toast({
           type: "error",
@@ -202,9 +222,16 @@ export default function RoadmapPage() {
         });
         return;
       }
-      applyPayload(data);
+      setSelectedVersionId(null);
+      queryClient.setQueryData(roadmapKeys.active(null), data);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: roadmapKeys.all }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        queryClient.invalidateQueries({ queryKey: studySessionKeys.all }),
+      ]);
+      router.refresh();
       setSource(data.source ?? "ai");
-      setShowBuilder(false);
+      setShowBuilderOverride(false);
       setOpenWeeks({ 1: true, 2: true });
       toast({
         type: "success",
@@ -226,7 +253,9 @@ export default function RoadmapPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ paceMode }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as RoadmapApiPayload & {
+        error?: { message?: string };
+      };
       if (!res.ok) {
         toast({
           type: "error",
@@ -235,7 +264,14 @@ export default function RoadmapPage() {
         });
         return;
       }
-      applyPayload(data);
+      setSelectedVersionId(null);
+      queryClient.setQueryData(roadmapKeys.active(null), data);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: roadmapKeys.all }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        queryClient.invalidateQueries({ queryKey: studySessionKeys.all }),
+      ]);
+      router.refresh();
       setSource(data.source ?? "ai");
       toast({
         type: "success",
@@ -247,15 +283,13 @@ export default function RoadmapPage() {
     }
   }
 
-  async function loadVersion(versionId: string) {
-    const res = await fetch(`/api/roadmap/active?versionId=${encodeURIComponent(versionId)}`);
-    const data = await res.json();
-    applyPayload(data);
+  function loadVersion(versionId: string) {
+    setSelectedVersionId(versionId);
   }
 
   async function patchTask(
     taskId: string,
-    payload: {
+    patch: {
       done?: boolean;
       hoursSpent?: number;
       skipped?: boolean;
@@ -266,7 +300,7 @@ export default function RoadmapPage() {
     const res = await fetch(`/api/roadmap/tasks/${taskId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(patch),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -274,18 +308,32 @@ export default function RoadmapPage() {
       return;
     }
 
-    if (payload.moveDirection) {
-      const activeRes = await fetch("/api/roadmap/active");
-      const activeData = await activeRes.json();
-      applyPayload(activeData);
+    if (patch.moveDirection) {
+      await queryClient.invalidateQueries({ queryKey: roadmapKeys.all });
       return;
     }
 
-    if (data.task && roadmap) {
-      setRoadmap({
-        ...roadmap,
-        tasks: roadmap.tasks.map((t) => (t.id === taskId ? data.task : t)),
-      });
+    if (data.task) {
+      queryClient.setQueryData<RoadmapApiPayload>(
+        roadmapKeys.active(selectedVersionId),
+        (prev) => {
+          if (!prev?.roadmap) return prev;
+          return {
+            ...prev,
+            roadmap: {
+              ...prev.roadmap,
+              tasks: prev.roadmap.tasks.map((t) =>
+                t.id === taskId ? data.task : t
+              ),
+            },
+          };
+        }
+      );
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        queryClient.invalidateQueries({ queryKey: studySessionKeys.all }),
+      ]);
+      router.refresh();
     }
     if (Array.isArray(data.unlockedBadges) && data.unlockedBadges.length > 0) {
       for (const b of data.unlockedBadges) {
@@ -309,6 +357,9 @@ export default function RoadmapPage() {
   }
 
   const tasks = roadmap?.tasks ?? [];
+  const pendingFocusTasks = tasks
+    .filter((t) => !t.done && !t.skipped)
+    .map((t) => ({ id: t.id, weekNumber: t.weekNumber, title: t.title }));
   const totalTasks = tasks.filter((t) => !t.skipped).length;
   const doneTasks = tasks.filter((t) => t.done).length;
   const overallPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
@@ -336,7 +387,7 @@ export default function RoadmapPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setShowBuilder((v) => !v)}
+            onClick={() => setShowBuilderOverride(!showBuilder)}
           >
             <Map className="h-4 w-4" />
             <span>{showBuilder ? "Hide Generator" : "New / Customize Plan"}</span>
@@ -376,7 +427,7 @@ export default function RoadmapPage() {
             <form onSubmit={handleGenerate} className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs font-medium">Target Role</label>
-                <Select value={roleId} onChange={(e) => setRoleId(e.target.value)}>
+                <Select value={roleId} onChange={(e) => setDraftRoleId(e.target.value)}>
                   {roles.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.name}
@@ -393,7 +444,9 @@ export default function RoadmapPage() {
                   min={2}
                   max={40}
                   value={hoursPerWeek}
-                  onChange={(e) => setHoursPerWeek(Number(e.target.value) || 10)}
+                  onChange={(e) =>
+                    setDraftHoursPerWeek(Number(e.target.value) || 10)
+                  }
                 />
               </div>
               <div>
@@ -405,7 +458,9 @@ export default function RoadmapPage() {
                   min={2}
                   max={52}
                   value={timelineWeeks}
-                  onChange={(e) => setTimelineWeeks(Number(e.target.value) || 12)}
+                  onChange={(e) =>
+                    setDraftTimelineWeeks(Number(e.target.value) || 12)
+                  }
                 />
               </div>
 
@@ -530,6 +585,11 @@ export default function RoadmapPage() {
               ))}
             </div>
           )}
+
+          {/* Live Study Focus Timer */}
+          <div className="no-print">
+            <FocusTimer tasks={pendingFocusTasks} />
+          </div>
 
           {/* Gantt-style Phase Overview Bar */}
           <Card>
@@ -676,6 +736,10 @@ export default function RoadmapPage() {
                                       <span className="inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
                                         <Clock className="h-3 w-3" />
                                         {task.estimatedHours}h
+                                        {typeof task.hoursSpent === "number" &&
+                                        task.hoursSpent > 0
+                                          ? ` • ${Math.round(task.hoursSpent * 10) / 10}h logged`
+                                          : ""}
                                       </span>
                                     </div>
 

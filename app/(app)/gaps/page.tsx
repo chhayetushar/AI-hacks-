@@ -19,8 +19,15 @@ import { Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/progress";
 import { ScoreRing } from "@/components/charts/fit-ring";
+import { WhatIfComparisonBarChart } from "@/components/charts/skill-charts";
 import { OfflineModeBadge, WhyThisPopover } from "@/components/ai/explainability";
 import { useToast } from "@/components/ui/toast";
+import {
+  simulateReadiness,
+  type RoleSkillRequirement,
+  type SkillCoverageInput,
+} from "@/lib/core/gaps";
+import { evaluateStudyRealityCheck } from "@/lib/core/roadmap";
 
 interface GapReportData {
   targetRole: string;
@@ -46,6 +53,24 @@ interface RoleComparisonSide {
   highPriorityCount: number;
 }
 
+interface SimulatorInputsPayload {
+  requirements: RoleSkillRequirement[];
+  userSkills: SkillCoverageInput[];
+  plannedHoursBySkillSlug: Record<string, number>;
+  hoursPerWeek: number;
+  timelineWeeks: number;
+}
+
+function formatTargetDateLabel(weeks: number): string {
+  const target = new Date();
+  target.setDate(target.getDate() + weeks * 7);
+  return target.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 export default function GapsPage() {
   const { toast } = useToast();
 
@@ -64,7 +89,23 @@ export default function GapsPage() {
     projectedReadiness: number;
     delta: number;
   } | null>(null);
+  const [simulatorInputs, setSimulatorInputs] =
+    React.useState<SimulatorInputsPayload | null>(null);
+  const [simHoursPerWeek, setSimHoursPerWeek] = React.useState(10);
+  const [simWeeks, setSimWeeks] = React.useState(12);
+  const [assumedSlugs, setAssumedSlugs] = React.useState<string[]>([]);
   const [source, setSource] = React.useState<"ai" | "cache" | "fallback">("ai");
+
+  const applySimulatorInputs = React.useCallback(
+    (payload: SimulatorInputsPayload | null | undefined) => {
+      if (!payload) return;
+      setSimulatorInputs(payload);
+      setSimHoursPerWeek(payload.hoursPerWeek || 10);
+      setSimWeeks(payload.timelineWeeks || 12);
+      setAssumedSlugs([]);
+    },
+    []
+  );
 
   React.useEffect(() => {
     let active = true;
@@ -78,6 +119,7 @@ export default function GapsPage() {
           setCompareRoleId(latest.comparison.secondary.roleId);
         }
         if (latest?.simulation) setSimulation(latest.simulation);
+        if (latest?.simulatorInputs) applySimulatorInputs(latest.simulatorInputs);
         if (latest?.role?.name) setRoleName(latest.role.name);
 
         if (latest?.hasReport && latest?.analysis) {
@@ -96,6 +138,7 @@ export default function GapsPage() {
         if (res.ok && fresh?.analysis) {
           setAnalysis(fresh.analysis);
           setSimulation(fresh.simulation ?? null);
+          if (fresh?.simulatorInputs) applySimulatorInputs(fresh.simulatorInputs);
           setComparison(fresh.comparison ?? null);
           setSource(fresh.source ?? "ai");
         }
@@ -107,7 +150,7 @@ export default function GapsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [applySimulatorInputs]);
 
   async function runAnalyze(opts?: { refresh?: boolean; compareId?: string }) {
     setAnalyzing(true);
@@ -131,6 +174,7 @@ export default function GapsPage() {
       }
       setAnalysis(data.analysis);
       setSimulation(data.simulation ?? null);
+      if (data?.simulatorInputs) applySimulatorInputs(data.simulatorInputs);
       setComparison(data.comparison ?? null);
       setSource(data.source ?? "ai");
       toast({ type: "success", title: "Skill-gap report updated" });
@@ -138,6 +182,46 @@ export default function GapsPage() {
       setAnalyzing(false);
     }
   }
+
+  function toggleAssumedSkill(slug: string) {
+    setAssumedSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
+    );
+  }
+
+  const liveWhatIf = React.useMemo(() => {
+    if (!simulatorInputs || simulatorInputs.requirements.length === 0) {
+      return null;
+    }
+    const readiness = simulateReadiness({
+      requirements: simulatorInputs.requirements,
+      userSkills: simulatorInputs.userSkills,
+      assumedLearnedSlugs: assumedSlugs,
+      weeklyHours: simHoursPerWeek,
+      timelineWeeks: simWeeks,
+    });
+    const reality = evaluateStudyRealityCheck({
+      gaps: readiness.remainingGaps,
+      hoursPerWeek: simHoursPerWeek,
+      timelineWeeks: simWeeks,
+    });
+    const weeksToGoal =
+      readiness.remainingGaps.length === 0 ? 0 : reality.recommendedWeeks;
+    const chartData = readiness.perSkillComparison.slice(0, 7).map((item) => ({
+      skill:
+        item.skill.length > 12 ? `${item.skill.slice(0, 10)}…` : item.skill,
+      current: item.current,
+      projected: item.projected,
+    }));
+
+    return {
+      ...readiness,
+      weeksToGoal,
+      feasible: reality.feasible,
+      estimatedNeededHours: reality.estimatedNeededHours,
+      chartData,
+    };
+  }, [simulatorInputs, assumedSlugs, simHoursPerWeek, simWeeks]);
 
   async function handleCompareChange(newCompareId: string) {
     setCompareRoleId(newCompareId);
@@ -207,10 +291,10 @@ export default function GapsPage() {
         </div>
       </div>
 
-      {/* Top Readiness + Simulator + Main Gap */}
+      {/* Top Readiness + Interactive What-If Simulator */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
+        <Card className="lg:col-span-1">
+          <CardContent className="flex flex-col items-start gap-5 p-6">
             <ScoreRing
               value={analysis.readinessScore}
               size={108}
@@ -235,31 +319,186 @@ export default function GapsPage() {
           </CardContent>
         </Card>
 
-        {simulation && (
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-[var(--primary)]" />
-                Role-Readiness Simulator
-              </CardTitle>
-              <CardDescription>
-                Projected score after finishing your roadmap
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-baseline gap-2">
-                <span className="text-xl font-semibold text-[var(--muted-foreground)]">
-                  {simulation.currentReadiness}%
-                </span>
-                <ArrowRight className="h-4 w-4 text-[var(--primary)]" />
-                <span className="text-xl font-semibold text-[var(--primary)]">
-                  {simulation.projectedReadiness}%
-                </span>
-                <Badge variant="success">+{simulation.delta}%</Badge>
+        {(liveWhatIf || simulation) && (
+          <Card className="lg:col-span-2">
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-[var(--primary)]" />
+                    What-If Career Readiness Simulator
+                  </CardTitle>
+                  <CardDescription>
+                    Adjust weekly study hours, target date, and assumed skills — updates live with zero server calls.
+                  </CardDescription>
+                </div>
+                {simulatorInputs && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => applySimulatorInputs(simulatorInputs)}
+                  >
+                    Reset
+                  </Button>
+                )}
               </div>
-              <p className="text-xs text-[var(--muted-foreground)]">
-                Simulated from your planned study hours across target role skills.
-              </p>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              {liveWhatIf ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="text-xl font-semibold text-[var(--muted-foreground)]">
+                        {liveWhatIf.currentReadiness}%
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-[var(--primary)]" />
+                      <span className="text-xl font-semibold text-[var(--primary)]">
+                        {liveWhatIf.projectedReadiness}%
+                      </span>
+                      <Badge variant="success">+{liveWhatIf.delta}%</Badge>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={liveWhatIf.feasible ? "primary" : "outline"}>
+                        {liveWhatIf.weeksToGoal === 0
+                          ? "Goal reached"
+                          : `~${liveWhatIf.weeksToGoal} wks to goal`}
+                      </Badge>
+                      <span className="text-xs text-[var(--muted-foreground)]">
+                        Target: {formatTargetDateLabel(simWeeks)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Sliders */}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <label htmlFor="simHoursSlider" className="font-medium">
+                          Weekly study hours
+                        </label>
+                        <span className="font-semibold text-[var(--primary)]">
+                          {simHoursPerWeek}h / week
+                        </span>
+                      </div>
+                      <input
+                        id="simHoursSlider"
+                        type="range"
+                        min={2}
+                        max={40}
+                        step={1}
+                        value={simHoursPerWeek}
+                        onChange={(e) => setSimHoursPerWeek(Number(e.target.value))}
+                        className="w-full accent-[var(--primary)] cursor-pointer"
+                      />
+                      <div className="flex justify-between text-xs text-[var(--muted-foreground)]">
+                        <span>2h</span>
+                        <span>40h</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <label htmlFor="simWeeksSlider" className="font-medium">
+                          Target date ({simWeeks} wks)
+                        </label>
+                        <span className="font-semibold text-[var(--primary)]">
+                          {formatTargetDateLabel(simWeeks)}
+                        </span>
+                      </div>
+                      <input
+                        id="simWeeksSlider"
+                        type="range"
+                        min={2}
+                        max={52}
+                        step={1}
+                        value={simWeeks}
+                        onChange={(e) => setSimWeeks(Number(e.target.value))}
+                        className="w-full accent-[var(--primary)] cursor-pointer"
+                      />
+                      <div className="flex justify-between text-xs text-[var(--muted-foreground)]">
+                        <span>2 wks</span>
+                        <span>52 wks</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Individual missing skill toggles */}
+                  {simulatorInputs && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium">
+                        Assume I learn missing skills:
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {simulatorInputs.requirements
+                          .filter((req) => {
+                            const cur =
+                              simulatorInputs.userSkills.find(
+                                (u) =>
+                                  u.skillSlug.toLowerCase() ===
+                                  req.skillSlug.toLowerCase()
+                              )?.finalScore ?? 0;
+                            return req.requiredLevel - cur > 5;
+                          })
+                          .map((req) => {
+                            const active = assumedSlugs.includes(req.skillSlug);
+                            return (
+                              <Button
+                                key={req.skillSlug}
+                                type="button"
+                                size="sm"
+                                variant={active ? "default" : "outline"}
+                                onClick={() => toggleAssumedSkill(req.skillSlug)}
+                                className="rounded-full"
+                              >
+                                {active ? `✓ ${req.skillName}` : `+ ${req.skillName}`}
+                              </Button>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Before vs After Recharts chart */}
+                  <WhatIfComparisonBarChart
+                    data={liveWhatIf.chartData}
+                    ariaSummary="Bar chart comparing current skill levels before study against projected levels after what-if simulation"
+                  />
+
+                  <p className="text-xs text-[var(--muted-foreground)]">
+                    At <strong>{simHoursPerWeek}h/week</strong> through{" "}
+                    <strong>{formatTargetDateLabel(simWeeks)}</strong>
+                    {assumedSlugs.length > 0
+                      ? ` with ${assumedSlugs.length} assumed skill${assumedSlugs.length === 1 ? "" : "s"}`
+                      : ""}
+                    , readiness increases from{" "}
+                    <strong>{liveWhatIf.currentReadiness}%</strong> to{" "}
+                    <strong>{liveWhatIf.projectedReadiness}%</strong> (+
+                    {liveWhatIf.delta}%)
+                    {liveWhatIf.weeksToGoal === 0
+                      ? " — all target skill gaps closed."
+                      : `, needing ~${liveWhatIf.weeksToGoal} weeks (${liveWhatIf.remainingGapHours}h core gaps).`}
+                  </p>
+                </>
+              ) : (
+                simulation && (
+                  <div className="space-y-3">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xl font-semibold text-[var(--muted-foreground)]">
+                        {simulation.currentReadiness}%
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-[var(--primary)]" />
+                      <span className="text-xl font-semibold text-[var(--primary)]">
+                        {simulation.projectedReadiness}%
+                      </span>
+                      <Badge variant="success">+{simulation.delta}%</Badge>
+                    </div>
+                    <p className="text-xs text-[var(--muted-foreground)]">
+                      Simulated from your planned study hours across target role skills.
+                    </p>
+                  </div>
+                )
+              )}
             </CardContent>
           </Card>
         )}

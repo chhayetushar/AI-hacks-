@@ -4,32 +4,53 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { handleApiError } from "@/lib/api-response";
-import { calculateStreakDays } from "@/lib/core/streaks";
+import { withApiContext } from "@/lib/request-context";
+import {
+  calculateStreakDays,
+  toLocalDateKey,
+} from "@/lib/core/streaks";
 import { syncUserBadges } from "@/lib/badge-service";
+import { scheduleLazyCleanup } from "@/lib/cleanup";
 
 const checkinSchema = z
   .object({
     hours: z.coerce.number().min(0.25).max(16).default(1),
     note: z.string().trim().max(200).optional(),
+    tzOffset: z.coerce.number().int().min(-840).max(840).optional(),
   })
   .optional();
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const raw = await request.json().catch(() => ({}));
     const body = checkinSchema.parse(raw) ?? { hours: 1 };
+    const queryOffset = Number(new URL(request.url).searchParams.get("tzOffset"));
+    const tzOffsetMinutes =
+      typeof body.tzOffset === "number"
+        ? body.tzOffset
+        : Number.isFinite(queryOffset)
+          ? Math.max(-840, Math.min(840, Math.trunc(queryOffset)))
+          : 0;
 
-    const todayStart = new Date();
-    todayStart.setUTCHours(0, 0, 0, 0);
+    scheduleLazyCleanup();
+    const now = new Date();
+    const todayKey = toLocalDateKey(now, tzOffsetMinutes);
+    const windowStart = new Date(now.getTime() - 366 * 24 * 60 * 60 * 1000);
+    const recentLookback = new Date(now.getTime() - 48 * 60 * 60 * 1000);
 
-    const existingToday = await prisma.activity.findFirst({
+    const recentCheckins = await prisma.activity.findMany({
       where: {
         userId: session.userId,
         type: "checkin",
-        createdAt: { gte: todayStart },
+        createdAt: { gte: recentLookback },
       },
+      select: { id: true, createdAt: true },
     });
+
+    const existingToday = recentCheckins.some(
+      (a) => toLocalDateKey(a.createdAt, tzOffsetMinutes) === todayKey
+    );
 
     if (!existingToday) {
       await Promise.all([
@@ -48,13 +69,19 @@ export async function POST(request: Request) {
     }
 
     const activities = await prisma.activity.findMany({
-      where: { userId: session.userId },
+      where: {
+        userId: session.userId,
+        createdAt: { gte: windowStart },
+      },
       select: { createdAt: true },
-      orderBy: { createdAt: "desc" },
-      take: 60,
+      orderBy: { createdAt: "asc" },
     });
-    const streakDays = calculateStreakDays(activities.map((a) => a.createdAt));
-    const unlockedBadges = await syncUserBadges(session.userId);
+    const streakDays = calculateStreakDays(
+      activities.map((a) => a.createdAt),
+      now,
+      tzOffsetMinutes
+    );
+    const unlockedBadges = await syncUserBadges(session.userId, tzOffsetMinutes);
 
     return NextResponse.json({
       ok: true,
@@ -65,4 +92,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

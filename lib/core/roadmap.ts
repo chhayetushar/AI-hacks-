@@ -54,10 +54,19 @@ export function evaluateStudyRealityCheck(params: {
 }): StudyRealityCheck {
   const totalBudgetHours = params.hoursPerWeek * params.timelineWeeks;
   const rawGapHours = params.gaps.reduce((sum, g) => sum + g.estimatedHours, 0);
+  if (rawGapHours === 0) {
+    return {
+      feasible: true,
+      totalBudgetHours,
+      estimatedNeededHours: 0,
+      recommendedWeeks: 0,
+      warningMessage: null,
+    };
+  }
   // Add ~25% overhead for capstone + review
   const estimatedNeededHours = Math.max(20, Math.round(rawGapHours * 1.25));
   const recommendedWeeks = Math.max(
-    params.timelineWeeks,
+    1,
     Math.ceil(estimatedNeededHours / Math.max(1, params.hoursPerWeek))
   );
 
@@ -75,7 +84,7 @@ export function evaluateStudyRealityCheck(params: {
     feasible: true,
     totalBudgetHours,
     estimatedNeededHours,
-    recommendedWeeks: params.timelineWeeks,
+    recommendedWeeks,
     warningMessage: null,
   };
 }
@@ -117,21 +126,21 @@ export function validateAndRepairRoadmap(params: {
   gaps: ComputedGapItem[];
 }): GeneratedRoadmapSpec {
   const { hoursPerWeek, timelineWeeks, gaps } = params;
-  const allWeeks: RoadmapWeekSpec[] = [];
-
+  const weekByNumber = new Map<number, RoadmapWeekSpec>();
   for (const phase of params.roadmap.phases) {
     for (const w of phase.weeks) {
-      allWeeks.push({ ...w });
+      if (!weekByNumber.has(w.weekNumber)) {
+        weekByNumber.set(w.weekNumber, { ...w });
+      }
     }
   }
-  allWeeks.sort((a, b) => a.weekNumber - b.weekNumber);
 
-  // Build fallback weeks if AI returned fewer or more than timelineWeeks
+  // Build fallback weeks if AI returned fewer or mismatched week numbers
   const repairedWeeks: RoadmapWeekSpec[] = [];
   const topGaps = gaps.length > 0 ? gaps : [];
 
   for (let weekIdx = 1; weekIdx <= timelineWeeks; weekIdx++) {
-    const existing = allWeeks[weekIdx - 1];
+    const existing = weekByNumber.get(weekIdx);
     const isCapstoneWeek = weekIdx > Math.max(1, timelineWeeks - Math.max(1, Math.round(timelineWeeks * 0.2)));
     const fallbackGap =
       topGaps.length > 0
@@ -186,12 +195,33 @@ export function validateAndRepairRoadmap(params: {
         running += scaled;
         return { ...t, estimatedHours: scaled };
       });
-      // Drop tiny overflow tasks if still above hoursPerWeek
+      // Drop overflow tasks while never dropping the final build/review task of a week
       while (
         tasks.length > 1 &&
         tasks.reduce((acc, t) => acc + t.estimatedHours, 0) > hoursPerWeek
       ) {
-        tasks.pop();
+        const lastTask = tasks[tasks.length - 1];
+        const protectFinal =
+          lastTask?.type === "build" || lastTask?.type === "review";
+        if (!protectFinal) {
+          tasks.pop();
+          continue;
+        }
+        // Prefer trimming earlier non-build/review tasks before touching earlier build/review tasks
+        let dropIdx = -1;
+        for (let i = tasks.length - 2; i >= 0; i--) {
+          if (tasks[i].type !== "build" && tasks[i].type !== "review") {
+            dropIdx = i;
+            break;
+          }
+        }
+        if (dropIdx === -1) {
+          dropIdx = tasks.length - 2;
+        }
+        tasks.splice(dropIdx, 1);
+      }
+      if (tasks.length === 1 && tasks[0].estimatedHours > hoursPerWeek) {
+        tasks[0] = { ...tasks[0], estimatedHours: Math.max(0.5, hoursPerWeek) };
       }
     }
 

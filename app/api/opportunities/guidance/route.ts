@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { computeSkillGaps } from "@/lib/core/gaps";
 import { callGeminiStructured } from "@/lib/ai/client";
 import { checkAiRateLimit } from "@/lib/ai/rate-limit";
@@ -14,13 +15,13 @@ import { loadUserRoleGapInputs } from "@/lib/gap-service";
 
 const reqSchema = z.object({ refresh: z.boolean().optional() }).optional();
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const raw = await request.json().catch(() => ({}));
     const body = reqSchema.parse(raw) ?? {};
 
-    const rate = checkAiRateLimit(session.userId);
+    const rate = await checkAiRateLimit(session.userId);
     if (!rate.allowed) {
       return apiError("RATE_LIMITED", `Rate limit reached. Retry in ${rate.retryAfterSeconds}s.`, 429);
     }
@@ -53,17 +54,51 @@ export async function POST(request: Request) {
     );
     const completedProjects = userProjects
       .filter((up) => up.status === "completed")
-      .map((up) => ({
-        title:
-          up.project?.title ??
-          (up.customJson as { title?: string } | null)?.title ??
-          "Portfolio Project",
-        stack: up.project
-          ? (up.project.stack as string[])
-          : (up.customJson as { techStack?: string[] } | null)?.techStack ?? [],
-        notes: up.notes,
-        githubUrl: up.githubUrl,
-      }));
+      .map((up) => {
+        const analysis =
+          up.repoAnalysis &&
+          typeof up.repoAnalysis === "object" &&
+          !Array.isArray(up.repoAnalysis)
+            ? (up.repoAnalysis as {
+                status?: string;
+                detectedStack?: string[];
+                resumeBullets?: string[];
+                qualityScore?: number;
+                canonicalUrl?: string;
+              })
+            : null;
+        return {
+          title:
+            up.project?.title ??
+            (up.customJson as { title?: string } | null)?.title ??
+            "Portfolio Project",
+          stack:
+            analysis?.status === "verified" &&
+            Array.isArray(analysis.detectedStack) &&
+            analysis.detectedStack.length > 0
+              ? analysis.detectedStack
+              : up.project
+                ? (up.project.stack as string[])
+                : (up.customJson as { techStack?: string[] } | null)?.techStack ??
+                  [],
+          notes: up.notes,
+          githubUrl: up.githubUrl,
+          repoAnalysis:
+            analysis?.status === "verified"
+              ? {
+                  status: analysis.status,
+                  detectedStack: analysis.detectedStack,
+                  resumeBullets: analysis.resumeBullets,
+                  qualityScore: analysis.qualityScore,
+                  canonicalUrl: analysis.canonicalUrl,
+                }
+              : null,
+        };
+      });
+
+    const analyzedVersion = userProjects
+      .map((up) => up.repoAnalyzedAt?.getTime() ?? 0)
+      .join(",");
 
     const entryTitles = Array.isArray(role.entryTitles)
       ? (role.entryTitles as string[])
@@ -86,6 +121,7 @@ export async function POST(request: Request) {
         roleId: role.id,
         contextVersion,
         completedCount: completedProjects.length,
+        analyzedVersion,
       },
       systemInstruction: prompt.systemInstruction,
       userPrompt: prompt.userPrompt,
@@ -144,4 +180,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

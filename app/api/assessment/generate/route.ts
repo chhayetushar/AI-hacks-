@@ -1,15 +1,21 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { callGeminiStructured } from "@/lib/ai/client";
 import { checkAiRateLimit } from "@/lib/ai/rate-limit";
 import { buildStudentContext } from "@/lib/ai/sanitize";
 import { AssessmentQuestionsSchema } from "@/lib/ai/schemas";
 import { buildAssessmentPrompt } from "@/lib/ai/prompts/assessment";
+import { scheduleLazyCleanup } from "@/lib/cleanup";
 import { fallbackAssessmentQuestions } from "@/lib/ai/fallback";
-import { getInitialDifficulty } from "@/lib/core/quiz";
+import {
+  getInitialDifficulty,
+  sanitizeQuizQuestionForClient,
+} from "@/lib/core/quiz";
 import quizBankJson from "@/prisma/seed-data/quiz-bank.json";
 
 const generateAssessmentSchema = z
@@ -19,13 +25,13 @@ const generateAssessmentSchema = z
   })
   .optional();
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const raw = await request.json().catch(() => ({}));
     const body = generateAssessmentSchema.parse(raw) ?? {};
 
-    const rate = checkAiRateLimit(session.userId);
+    const rate = await checkAiRateLimit(session.userId);
     if (!rate.allowed) {
       return apiError(
         "RATE_LIMITED",
@@ -154,7 +160,19 @@ export async function POST(request: Request) {
       ...bankPool.filter((b) => !seenTexts.has(b.question)),
     ];
 
+    scheduleLazyCleanup();
+    const quizSession = await prisma.quizSession.create({
+      data: {
+        userId: session.userId,
+        roleId: role.id,
+        questions: fullPool as Prisma.InputJsonValue,
+        submitted: false,
+        expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000),
+      },
+    });
+
     return NextResponse.json({
+      quizSessionId: quizSession.id,
       role: {
         id: role.id,
         name: role.name,
@@ -164,12 +182,12 @@ export async function POST(request: Request) {
         ...t,
         initialDifficulty: getInitialDifficulty(t.selfLevel),
       })),
-      questions: normalizedQuestions,
-      adaptivePool: fullPool,
+      questions: normalizedQuestions.map(sanitizeQuizQuestionForClient),
+      adaptivePool: fullPool.map(sanitizeQuizQuestionForClient),
       source: aiResult.source,
       latencyMs: aiResult.latencyMs,
     });
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

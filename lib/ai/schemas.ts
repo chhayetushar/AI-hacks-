@@ -184,3 +184,19 @@ export const OpportunitiesGuidanceSchema = z.object({
 });
 
 export type OpportunitiesGuidanceOutput = z.infer<typeof OpportunitiesGuidanceSchema>;
+
+export const RepoAnalysisSchema = z.object({
+  qualityScore: z.number().min(0).max(100),
+  rubric: z.object({
+    readmeClarity: z.number().min(0).max(25),
+    structure: z.number().min(0).max(25),
+    activity: z.number().min(0).max(25),
+    techRelevance: z.number().min(0).max(25),
+  }),
+  strengths: z.array(z.string()).min(1),
+  improvements: z.array(z.string()).min(1),
+  detectedStack: z.array(z.string()),
+  resumeBullets: z.array(z.string()).min(3).max(4),
+});
+
+export type RepoAnalysisOutput = z.infer<typeof RepoAnalysisSchema>;

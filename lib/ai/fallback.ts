@@ -9,10 +9,12 @@ import type {
   InterviewEvaluationOutput,
   OpportunitiesGuidanceOutput,
   ProjectRecommendationsOutput,
+  RepoAnalysisOutput,
   RoadmapAdaptationOutput,
   RoadmapGenerationOutput,
   WeeklyInsightOutput,
 } from "@/lib/ai/schemas";
+import type { GithubRepoSummary } from "@/lib/integrations/github";
 import { getResourcesForSkill } from "@/lib/resources";
 import quizBankJson from "@/prisma/seed-data/quiz-bank.json";
 import projectsBankJson from "@/prisma/seed-data/projects.json";
@@ -506,7 +508,18 @@ export function fallbackWeeklyInsight(params: {
 export function fallbackOpportunitiesGuidance(params: {
   roleName: string;
   readinessScore: number;
-  completedProjects: { title: string; stack: string[]; notes?: string | null }[];
+  completedProjects: {
+    title: string;
+    stack: string[];
+    notes?: string | null;
+    repoAnalysis?: {
+      status?: string;
+      detectedStack?: string[];
+      resumeBullets?: string[];
+      qualityScore?: number;
+      canonicalUrl?: string;
+    } | null;
+  }[];
   entryTitles: string[];
   topGaps: string[];
 }): OpportunitiesGuidanceOutput {
@@ -533,15 +546,32 @@ export function fallbackOpportunitiesGuidance(params: {
 
   const resumeBullets =
     params.completedProjects.length > 0
-      ? params.completedProjects.map((p) => ({
-          projectTitle: p.title,
-          bullets: [
-            `Built ${p.title} using ${p.stack.slice(0, 4).join(", ")}, implementing modular architecture and automated validation checks.`,
-            p.notes
-              ? `Documented technical tradeoffs and measurable improvements: ${p.notes.slice(0, 140)}`
-              : `Published reproducible source code, folder layout, and setup documentation on GitHub.`,
-          ],
-        }))
+      ? params.completedProjects.map((p) => {
+          const verifiedBullets =
+            p.repoAnalysis?.status === "verified" &&
+            Array.isArray(p.repoAnalysis.resumeBullets) &&
+            p.repoAnalysis.resumeBullets.length > 0
+              ? p.repoAnalysis.resumeBullets
+              : null;
+          const effectiveStack =
+            p.repoAnalysis?.status === "verified" &&
+            Array.isArray(p.repoAnalysis.detectedStack) &&
+            p.repoAnalysis.detectedStack.length > 0
+              ? p.repoAnalysis.detectedStack
+              : p.stack;
+
+          return {
+            projectTitle: p.title,
+            bullets: verifiedBullets
+              ? verifiedBullets.slice(0, 4)
+              : [
+                  `Built ${p.title} using ${effectiveStack.slice(0, 4).join(", ")}, implementing modular architecture and automated validation checks.`,
+                  p.notes
+                    ? `Documented technical tradeoffs and measurable improvements: ${p.notes.slice(0, 140)}`
+                    : `Published reproducible source code, folder layout, and setup documentation on GitHub.`,
+                ],
+          };
+        })
       : [
           {
             projectTitle: `${params.roleName} Starter Project (Complete one in /projects)`,
@@ -622,4 +652,213 @@ export function fallbackMentorResponse(params: {
   }
 
   return `Here's where you stand for **${role}**: ${params.student.progress ? `${params.student.progress.tasksDone}/${params.student.progress.tasksTotal} roadmap tasks done` : "ready to launch your roadmap"}. ${nextTask ? `Next up in Week ${nextTask.weekNumber}: **${nextTask.title}** (${nextTask.estimatedHours}h).` : ""} ${biggestGap ? `Keep prioritizing **${biggestGap.skill}** (${biggestGap.currentLevel}→${biggestGap.requiredLevel}).` : ""} Let me know if you're stuck on a specific task!`;
+}
+
+export function fallbackRepoAnalysis(params: {
+  roleName: string;
+  targetRoleSkills: string[];
+  projectTitle: string;
+  repoSummary: GithubRepoSummary;
+  referenceDate?: Date;
+}): RepoAnalysisOutput {
+  const { roleName, targetRoleSkills, projectTitle, repoSummary } = params;
+  const now = params.referenceDate ?? new Date();
+  const readme = repoSummary.readmeText.trim();
+  const lowerFiles = repoSummary.topLevelFiles.map((f) => f.toLowerCase());
+
+  // 1. README clarity (0..25)
+  let readmeClarity =
+    readme.length >= 1800
+      ? 18
+      : readme.length >= 800
+        ? 14
+        : readme.length >= 250
+          ? 9
+          : readme.length >= 40
+            ? 5
+            : 1;
+  if (/^#{1,3}\s+/m.test(readme)) readmeClarity += 3;
+  if (/(install|setup|usage|getting started|quickstart|run)/i.test(readme)) {
+    readmeClarity += 4;
+  }
+  readmeClarity = Math.min(25, readmeClarity);
+
+  // 2. Project structure & hygiene (0..25)
+  let structure =
+    repoSummary.topLevelFiles.length >= 5
+      ? 8
+      : repoSummary.topLevelFiles.length >= 2
+        ? 5
+        : 2;
+  const modularDirs = new Set([
+    "src",
+    "app",
+    "lib",
+    "components",
+    "api",
+    "core",
+    "server",
+    "client",
+    "tests",
+    "test",
+  ]);
+  if (lowerFiles.some((f) => modularDirs.has(f))) structure += 5;
+  if (repoSummary.hasTests) structure += 6;
+  if (repoSummary.hasLicense) structure += 3;
+  if (repoSummary.hasCi || repoSummary.hasDocker) structure += 3;
+  structure = Math.min(25, structure);
+
+  // 3. Recent activity (0..25)
+  let activity =
+    repoSummary.recentCommitCount >= 20
+      ? 15
+      : repoSummary.recentCommitCount >= 8
+        ? 11
+        : repoSummary.recentCommitCount >= 3
+          ? 8
+          : repoSummary.recentCommitCount >= 1
+            ? 5
+            : 1;
+  if (repoSummary.pushedAt) {
+    const pushedMs = new Date(repoSummary.pushedAt).getTime();
+    const ageDays = Number.isFinite(pushedMs)
+      ? Math.max(0, Math.floor((now.getTime() - pushedMs) / 86_400_000))
+      : 999;
+    activity +=
+      ageDays <= 14 ? 8 : ageDays <= 45 ? 6 : ageDays <= 90 ? 4 : ageDays <= 180 ? 2 : 0;
+  }
+  if (repoSummary.stars + repoSummary.forks >= 1) activity += 2;
+  activity = Math.min(25, activity);
+
+  // 4. Detected stack & tech relevance to target role (0..25)
+  const orderedLanguages = Object.entries(repoSummary.languages)
+    .sort(([, a], [, b]) => b - a)
+    .map(([lang]) => lang);
+  const stackSet = new Set<string>(orderedLanguages);
+  if (repoSummary.primaryLanguage) stackSet.add(repoSummary.primaryLanguage);
+  if (repoSummary.hasDocker) stackSet.add("Docker");
+  if (repoSummary.hasCi) stackSet.add("GitHub Actions CI");
+  if (repoSummary.hasTests) stackSet.add("Automated Tests");
+  if (lowerFiles.includes("package.json")) stackSet.add("Node.js / npm");
+  if (
+    lowerFiles.includes("requirements.txt") ||
+    lowerFiles.includes("pyproject.toml")
+  ) {
+    stackSet.add("Python Packaging");
+  }
+  const detectedStack = Array.from(stackSet).slice(0, 8);
+
+  const haystack = `${repoSummary.description} ${readme.slice(0, 2500)} ${detectedStack.join(" ")} ${lowerFiles.join(" ")}`.toLowerCase();
+  const matchedSkills = targetRoleSkills.filter((skill) =>
+    haystack.includes(skill.toLowerCase())
+  );
+  const techRelevance = Math.min(
+    25,
+    matchedSkills.length >= 3
+      ? 25
+      : matchedSkills.length === 2
+        ? 21
+        : matchedSkills.length === 1
+          ? 16
+          : detectedStack.length > 0
+            ? 10
+            : 4
+  );
+
+  const qualityScore = Math.min(
+    100,
+    readmeClarity + structure + activity + techRelevance
+  );
+
+  const strengths: string[] = [];
+  if (readmeClarity >= 16) {
+    strengths.push(
+      `Well-documented README (${readme.length} chars) with clear headings and setup guidance.`
+    );
+  }
+  if (repoSummary.hasTests) {
+    strengths.push("Includes dedicated automated test directories/configuration.");
+  }
+  if (repoSummary.recentCommitCount >= 3) {
+    strengths.push(
+      `Active development history with ${repoSummary.recentCommitCount} commits in the past 90 days.`
+    );
+  }
+  if (matchedSkills.length > 0) {
+    strengths.push(
+      `Demonstrates target ${roleName} skills in codebase: ${matchedSkills.slice(0, 4).join(", ")}.`
+    );
+  }
+  if (strengths.length === 0) {
+    strengths.push(
+      `Public GitHub repository verified for ${repoSummary.owner}/${repoSummary.repo}${repoSummary.primaryLanguage ? ` using ${repoSummary.primaryLanguage}` : ""}.`
+    );
+  }
+
+  const improvements: string[] = [];
+  if (readmeClarity < 15) {
+    improvements.push(
+      "Expand README.md with architecture notes, setup commands, and observed sample outputs."
+    );
+  }
+  if (!repoSummary.hasTests) {
+    improvements.push(
+      "Add a tests/ suite with unit or integration assertions to verify reliability."
+    );
+  }
+  if (!repoSummary.hasCi) {
+    improvements.push(
+      "Add a .github/workflows CI check running lint and automated tests on push."
+    );
+  }
+  if (!repoSummary.hasLicense) {
+    improvements.push("Include an open-source LICENSE file (e.g., MIT).");
+  }
+  if (repoSummary.recentCommitCount === 0) {
+    improvements.push(
+      "Push recent incremental improvements or test coverage updates to demonstrate active maintenance."
+    );
+  }
+  if (improvements.length === 0) {
+    improvements.push(
+      "Add concrete architecture diagrams and benchmark comparisons inside README.md."
+    );
+  }
+
+  const stackPhrase =
+    detectedStack.length > 0
+      ? detectedStack.slice(0, 3).join(", ")
+      : repoSummary.primaryLanguage || "modern software tooling";
+  const repoSlug = `${repoSummary.owner}/${repoSummary.repo}`;
+  const summaryClause = repoSummary.description
+    ? repoSummary.description.replace(/\.$/, "")
+    : `a ${roleName}-aligned build (${projectTitle})`;
+
+  const resumeBullets: string[] = [
+    `Engineered ${summaryClause} in GitHub repository ${repoSlug} using ${stackPhrase}, organized across ${repoSummary.topLevelFiles.length} top-level modules/files.`,
+    repoSummary.hasTests
+      ? `Implemented automated test coverage${repoSummary.hasCi ? " and GitHub Actions CI workflows" : ""} across ${repoSlug} to validate core application behavior.`
+      : `Structured ${repoSlug} with ${detectedStack.slice(0, 2).join(" and ") || "modular source files"} and documented local setup workflows${readme.length > 0 ? ` in a ${readme.length}-character README` : ""}.`,
+    `Maintained active version-controlled iteration on ${repoSlug} with ${repoSummary.recentCommitCount} recorded commit(s) over the past 90 days${repoSummary.stars > 0 ? ` and ${repoSummary.stars} GitHub star(s)` : ""}.`,
+  ];
+
+  if (matchedSkills.length > 0) {
+    resumeBullets.push(
+      `Applied ${matchedSkills.slice(0, 3).join(", ")} toward ${roleName} production practices${repoSummary.hasDocker ? " with Docker containerization" : ""}.`
+    );
+  }
+
+  return {
+    qualityScore,
+    rubric: {
+      readmeClarity,
+      structure,
+      activity,
+      techRelevance,
+    },
+    strengths,
+    improvements,
+    detectedStack,
+    resumeBullets: resumeBullets.slice(0, 4),
+  };
 }

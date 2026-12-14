@@ -26,7 +26,7 @@ import {
   getNextDifficulty,
   selectNextAdaptiveQuestion,
   type Difficulty,
-  type QuizQuestionItem,
+  type PublicQuizQuestionItem,
   type SkillAssessmentOutcome,
 } from "@/lib/core/quiz";
 import { cn } from "@/lib/utils";
@@ -71,23 +71,26 @@ export default function AssessmentPage() {
   const [source, setSource] = React.useState<"ai" | "cache" | "fallback">("ai");
 
   // Adaptive quiz session state
-  const [pool, setPool] = React.useState<QuizQuestionItem[]>([]);
+  const [quizSessionId, setQuizSessionId] = React.useState("");
+  const [pool, setPool] = React.useState<PublicQuizQuestionItem[]>([]);
   const [skillQueue, setSkillQueue] = React.useState<TargetSkillInit[]>([]);
   const [skillIdx, setSkillIdx] = React.useState(0);
   const [questionsInSkill, setQuestionsInSkill] = React.useState(0);
   const [currentDifficulty, setCurrentDifficulty] = React.useState<Difficulty>("medium");
   const [askedIds, setAskedIds] = React.useState<Set<string>>(new Set());
-  const [currentQuestion, setCurrentQuestion] = React.useState<QuizQuestionItem | null>(null);
+  const [currentQuestion, setCurrentQuestion] = React.useState<PublicQuizQuestionItem | null>(null);
   const [selectedOption, setSelectedOption] = React.useState<number | null>(null);
   const [revealed, setRevealed] = React.useState(false);
+  const [checking, setChecking] = React.useState(false);
+  const [practiceFeedback, setPracticeFeedback] = React.useState<{
+    isCorrect: boolean;
+    correctIndex: number;
+    explanation: string;
+  } | null>(null);
   const [answers, setAnswers] = React.useState<
     {
       questionId: string;
-      skillSlug: string;
-      skillName: string;
-      difficulty: Difficulty;
       selectedIndex: number;
-      correctIndex: number;
     }[]
   >([]);
 
@@ -143,9 +146,9 @@ export default function AssessmentPage() {
       }
 
       const targets = (data.targetSkills ?? []) as TargetSkillInit[];
-      const adaptivePool = (data.adaptivePool ?? data.questions ?? []) as QuizQuestionItem[];
+      const adaptivePool = (data.adaptivePool ?? data.questions ?? []) as PublicQuizQuestionItem[];
       const firstSkill = targets[0];
-      if (!firstSkill || adaptivePool.length === 0) {
+      if (!firstSkill || adaptivePool.length === 0 || !data.quizSessionId) {
         toast({ type: "error", title: "No questions available for this role." });
         return;
       }
@@ -164,6 +167,7 @@ export default function AssessmentPage() {
       }
 
       initialAsked.add(firstQ.id);
+      setQuizSessionId(data.quizSessionId);
       setSource(data.source ?? "ai");
       setSkillQueue(targets);
       setPool(adaptivePool);
@@ -174,6 +178,7 @@ export default function AssessmentPage() {
       setCurrentQuestion(firstQ);
       setSelectedOption(null);
       setRevealed(false);
+      setPracticeFeedback(null);
       setAnswers([]);
       setSecondsLeft(45);
       setPhase("quiz");
@@ -186,10 +191,18 @@ export default function AssessmentPage() {
     if (!selectedRoleId) return;
     setSubmitting(true);
     try {
+      const idempotencyKey =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? `quick-${crypto.randomUUID()}`
+          : `quick-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       const res = await fetch("/api/assessment/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "quick", roleId: selectedRoleId }),
+        body: JSON.stringify({
+          mode: "quick",
+          roleId: selectedRoleId,
+          idempotencyKey,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -208,26 +221,88 @@ export default function AssessmentPage() {
     }
   }
 
-  function handleOptionClick(optionIndex: number) {
-    if (revealed || !currentQuestion) return;
+  async function handleOptionClick(optionIndex: number) {
+    if (revealed || checking || !currentQuestion) return;
     setSelectedOption(optionIndex);
-    if (practiceMode) {
+    if (!practiceMode || !quizSessionId) return;
+
+    setChecking(true);
+    try {
+      const res = await fetch("/api/assessment/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          quizSessionId,
+          questionId: currentQuestion.id,
+          selectedIndex: optionIndex,
+          practiceMode: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast({
+          type: "error",
+          title: data?.error?.message ?? "Could not check answer.",
+        });
+        return;
+      }
+      setSelectedOption(
+        typeof data.lockedSelectedIndex === "number"
+          ? data.lockedSelectedIndex
+          : optionIndex
+      );
+      setPracticeFeedback({
+        isCorrect: Boolean(data.isCorrect),
+        correctIndex: data.correctIndex,
+        explanation: data.explanation ?? "",
+      });
       setRevealed(true);
+    } finally {
+      setChecking(false);
     }
   }
 
   async function handleNextQuestion() {
-    if (!currentQuestion || selectedOption === null) return;
-    const isCorrect = selectedOption === currentQuestion.correctIndex;
+    if (!currentQuestion || selectedOption === null || checking || submitting) return;
+
+    let isCorrect = Boolean(practiceFeedback?.isCorrect);
+    let finalSelectedIndex = selectedOption;
+
+    if (!revealed && quizSessionId) {
+      setChecking(true);
+      try {
+        const res = await fetch("/api/assessment/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quizSessionId,
+            questionId: currentQuestion.id,
+            selectedIndex: selectedOption,
+            practiceMode: false,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          toast({
+            type: "error",
+            title: data?.error?.message ?? "Could not verify answer.",
+          });
+          return;
+        }
+        isCorrect = Boolean(data.isCorrect);
+        if (typeof data.lockedSelectedIndex === "number") {
+          finalSelectedIndex = data.lockedSelectedIndex;
+        }
+      } finally {
+        setChecking(false);
+      }
+    }
+
     const nextAnswers = [
       ...answers,
       {
         questionId: currentQuestion.id,
-        skillSlug: currentQuestion.skillSlug,
-        skillName: currentQuestion.skillName,
-        difficulty: currentQuestion.difficulty,
-        selectedIndex: selectedOption,
-        correctIndex: currentQuestion.correctIndex,
+        selectedIndex: finalSelectedIndex,
       },
     ];
     setAnswers(nextAnswers);
@@ -251,6 +326,7 @@ export default function AssessmentPage() {
         setCurrentQuestion(nextQ);
         setSelectedOption(null);
         setRevealed(false);
+        setPracticeFeedback(null);
         setSecondsLeft(45);
         return;
       }
@@ -275,6 +351,7 @@ export default function AssessmentPage() {
         setCurrentQuestion(nextQ);
         setSelectedOption(null);
         setRevealed(false);
+        setPracticeFeedback(null);
         setSecondsLeft(45);
         return;
       }
@@ -289,6 +366,7 @@ export default function AssessmentPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mode: "adaptive",
+          quizSessionId,
           roleId: selectedRoleId,
           answers: nextAnswers,
         }),
@@ -508,12 +586,13 @@ export default function AssessmentPage() {
             <div className="space-y-2.5">
               {currentQuestion.options.map((opt, idx) => {
                 const isSelected = selectedOption === idx;
-                const isCorrect = idx === currentQuestion.correctIndex;
+                const isCorrect =
+                  practiceFeedback !== null && idx === practiceFeedback.correctIndex;
                 return (
                   <button
                     key={idx}
                     type="button"
-                    disabled={revealed}
+                    disabled={revealed || checking}
                     onClick={() => handleOptionClick(idx)}
                     className={cn(
                       "flex w-full items-center justify-between rounded-xl border p-4 text-left text-sm cursor-pointer",
@@ -545,11 +624,11 @@ export default function AssessmentPage() {
               })}
             </div>
 
-            {revealed && (
+            {revealed && practiceFeedback && (
               <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4 text-xs leading-relaxed">
                 <p className="font-semibold text-[var(--foreground)]">Explanation</p>
                 <p className="mt-1 text-[var(--muted-foreground)]">
-                  {currentQuestion.explanation}
+                  {practiceFeedback.explanation}
                 </p>
               </div>
             )}
@@ -557,9 +636,9 @@ export default function AssessmentPage() {
             <div className="flex justify-end pt-2">
               <Button
                 onClick={handleNextQuestion}
-                disabled={selectedOption === null || submitting}
+                disabled={selectedOption === null || checking || submitting}
               >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {(checking || submitting) && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>
                   {skillIdx === skillQueue.length - 1 && questionsInSkill >= 2
                     ? "Finish & Score"

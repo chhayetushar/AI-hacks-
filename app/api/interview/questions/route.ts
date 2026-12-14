@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 
-export async function GET(request: Request) {
+export const GET = withApiContext(async function GET(request: Request) {
   try {
     const session = await requireSessionUser();
     const { searchParams } = new URL(request.url);
@@ -50,4 +51,4 @@ export async function GET(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

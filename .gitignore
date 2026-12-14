@@ -35,8 +35,12 @@ yarn-error.log*
 !.env.example
 
 # sqlite database
+*.db
 /prisma/*.db
 /prisma/*.db-*
+
+# modernize agent runtime metadata
+/.github/modernize/
 
 # vercel
 .vercel

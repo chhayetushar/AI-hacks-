@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { resolveJwtSecret } from "@/lib/jwt-secret";
 
 export const SESSION_COOKIE_NAME = "pathfinder_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -9,11 +10,11 @@ export interface SessionPayload {
   name: string;
 }
 
-function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16
-      ? process.env.JWT_SECRET
-      : "pathfinder-ai-local-dev-secret-key-2026";
+export function getSecretKey(): Uint8Array {
+  const secret = resolveJwtSecret(
+    process.env.JWT_SECRET,
+    process.env.NODE_ENV ?? "development"
+  );
   return new TextEncoder().encode(secret);
 }
 

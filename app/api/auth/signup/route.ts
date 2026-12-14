@@ -2,10 +2,23 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { checkAuthRateLimit } from "@/lib/rate-limit";
+import { withApiContext } from "@/lib/request-context";
 import { signupSchema } from "@/lib/validators/auth";
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
+    const rate = await checkAuthRateLimit(request, "signup");
+    if (!rate.allowed) {
+      return apiError(
+        "RATE_LIMITED",
+        `Too many signup attempts. Try again in ${rate.retryAfterSeconds}s.`,
+        429,
+        undefined,
+        { "Retry-After": String(rate.retryAfterSeconds) }
+      );
+    }
+
     const body = await request.json();
     const data = signupSchema.parse(body);
 
@@ -62,4 +75,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

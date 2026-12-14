@@ -167,3 +167,59 @@ export function ReadinessTrendLineChart({
     </div>
   );
 }
+
+export function WhatIfComparisonBarChart({
+  data,
+  ariaSummary,
+}: {
+  data: {
+    skill: string;
+    current: number;
+    projected: number;
+  }[];
+  ariaSummary: string;
+}) {
+  if (data.length === 0) return null;
+
+  return (
+    <div role="img" aria-label={ariaSummary} className="h-64 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <XAxis
+            dataKey="skill"
+            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+          />
+          <YAxis
+            domain={[0, 100]}
+            allowDecimals={false}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+          />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "var(--card)",
+              borderColor: "var(--border)",
+              borderRadius: "8px",
+              fontSize: "12px",
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: "12px" }} />
+          <Bar
+            dataKey="current"
+            name="Before (%)"
+            fill="#d4d4d8"
+            radius={[4, 4, 0, 0]}
+            isAnimationActive={false}
+          />
+          <Bar
+            dataKey="projected"
+            name="Projected (%)"
+            fill="var(--primary)"
+            radius={[4, 4, 0, 0]}
+            isAnimationActive={false}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

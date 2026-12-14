@@ -1,14 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
 import { handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 
-export async function GET(request: Request) {
+export const GET = withApiContext(async function GET(request: Request) {
   try {
+    const session = await getSessionUser();
     const { searchParams } = new URL(request.url);
     const q = (searchParams.get("q") ?? "").trim().toLowerCase();
     const category = (searchParams.get("category") ?? "").trim().toLowerCase();
 
     const allSkills = await prisma.skill.findMany({
+      where: session?.userId
+        ? { OR: [{ createdByUserId: null }, { createdByUserId: session.userId }] }
+        : { createdByUserId: null },
       orderBy: [{ category: "asc" }, { name: "asc" }],
     });
 
@@ -32,4 +38,4 @@ export async function GET(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

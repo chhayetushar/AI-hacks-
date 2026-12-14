@@ -8,7 +8,9 @@ import {
  * Evaluate and persist any newly earned badges for a user from current DB state.
  * Returns the list of newly unlocked badge objects.
  */
-export async function syncUserBadges(userId: string) {
+export async function syncUserBadges(userId: string, tzOffsetMinutes = 0) {
+  const now = new Date();
+  const windowStart = new Date(now.getTime() - 366 * 24 * 60 * 60 * 1000);
   const [
     profile,
     activeRoadmap,
@@ -33,10 +35,12 @@ export async function syncUserBadges(userId: string) {
       _max: { score: true },
     }),
     prisma.activity.findMany({
-      where: { userId },
+      where: {
+        userId,
+        createdAt: { gte: windowStart },
+      },
       select: { createdAt: true },
-      orderBy: { createdAt: "desc" },
-      take: 60,
+      orderBy: { createdAt: "asc" },
     }),
     prisma.userBadge.findMany({
       where: { userId },
@@ -54,7 +58,11 @@ export async function syncUserBadges(userId: string) {
     (max, s) => Math.max(max, s.finalScore),
     0
   );
-  const streakDays = calculateStreakDays(activities.map((a) => a.createdAt));
+  const streakDays = calculateStreakDays(
+    activities.map((a) => a.createdAt),
+    now,
+    tzOffsetMinutes
+  );
 
   const newCodes = evaluateNewlyEarnedBadges({
     tasksDone,

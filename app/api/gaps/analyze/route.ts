@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { computeSkillGaps } from "@/lib/core/gaps";
 import { callGeminiStructured } from "@/lib/ai/client";
 import { checkAiRateLimit } from "@/lib/ai/rate-limit";
@@ -24,13 +25,13 @@ const analyzeSchema = z
   })
   .optional();
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const raw = await request.json().catch(() => ({}));
     const body = analyzeSchema.parse(raw) ?? {};
 
-    const rate = checkAiRateLimit(session.userId);
+    const rate = await checkAiRateLimit(session.userId);
     if (!rate.allowed) {
       return apiError(
         "RATE_LIMITED",
@@ -122,6 +123,7 @@ export async function POST(request: Request) {
       skillCoverage: inputs.skillCoverage,
       toRequirements: inputs.toRequirements,
       compareRoleId: body.compareRoleId,
+      profile: inputs.profile,
     });
     await extras.clearStaleFlag();
 
@@ -134,6 +136,7 @@ export async function POST(request: Request) {
       },
       analysis: mergedOutput,
       simulation: extras.simulation,
+      simulatorInputs: extras.simulatorInputs,
       comparison: extras.comparison,
       roles: inputs.roles.map((r) => ({ id: r.id, name: r.name, slug: r.slug })),
       source: aiResult.source,
@@ -142,4 +145,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

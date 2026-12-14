@@ -11,6 +11,26 @@ export function DemoButton({ className }: { className?: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = React.useState(false);
+  const [enabled, setEnabled] = React.useState(true);
+
+  React.useEffect(() => {
+    let active = true;
+    fetch("/api/auth/demo")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { enabled?: boolean } | null) => {
+        if (active && data && data.enabled === false) {
+          setEnabled(false);
+        }
+      })
+      .catch(() => {
+        // Keep button visible if status check fails silently
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!enabled) return null;
 
   async function handleDemo() {
     setLoading(true);
@@ -18,6 +38,9 @@ export function DemoButton({ className }: { className?: string }) {
       const res = await fetch("/api/auth/demo", { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 403) {
+          setEnabled(false);
+        }
         toast({
           type: "error",
           title: "Demo unavailable",

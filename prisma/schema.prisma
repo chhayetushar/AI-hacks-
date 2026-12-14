@@ -1,10 +1,12 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -27,6 +29,9 @@ model User {
   chatMessages       ChatMessage[]
   userBadges         UserBadge[]
   activities         Activity[]
+  quizSessions       QuizSession[]
+  studySessions      StudySession[]
+  customSkills       Skill[]             @relation("CustomSkills")
 }
 
 model Profile {
@@ -53,18 +58,24 @@ model Profile {
 }
 
 model Skill {
-  id            String @id @default(cuid())
-  name          String @unique
-  slug          String @unique
-  category      String
-  description   String
-  aliases       Json
-  prerequisites Json
-  resources     Json
+  id              String  @id @default(cuid())
+  name            String
+  slug            String  @unique
+  category        String
+  description     String
+  aliases         Json
+  prerequisites   Json
+  resources       Json
+  createdByUserId String?
 
-  roleSkills   RoleSkill[]
-  userSkills   UserSkill[]
-  roadmapTasks RoadmapTask[]
+  createdByUser User?          @relation("CustomSkills", fields: [createdByUserId], references: [id], onDelete: Cascade)
+  roleSkills    RoleSkill[]
+  userSkills    UserSkill[]
+  roadmapTasks  RoadmapTask[]
+  studySessions StudySession[]
+
+  @@index([name])
+  @@index([createdByUserId])
 }
 
 model Role {
@@ -84,6 +95,7 @@ model Role {
   gapReports         GapReport[]
   roadmaps           Roadmap[]
   interviewQuestions InterviewQuestion[]
+  quizSessions       QuizSession[]
 }
 
 model RoleSkill {
@@ -124,6 +136,23 @@ model AssessmentAttempt {
   scoresBySkill Json
   overallScore  Float    @default(0)
   createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model QuizSession {
+  id              String    @id @default(cuid())
+  userId          String
+  roleId          String
+  questions       Json
+  recordedAnswers Json?
+  submitted       Boolean   @default(false)
+  attemptId       String?
+  createdAt       DateTime  @default(now())
+  expiresAt       DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
@@ -177,6 +206,7 @@ model RoadmapTask {
   estimatedHours Float
   resources      Json
   done           Boolean   @default(false)
+  xpAwarded      Boolean   @default(false)
   doneAt         DateTime?
   hoursSpent     Float?
   skipped        Boolean   @default(false)
@@ -184,6 +214,7 @@ model RoadmapTask {
 
   roadmap Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
   skill   Skill?  @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  studySessions StudySession[]
 
   @@index([roadmapId, weekNumber])
 }
@@ -205,16 +236,18 @@ model Project {
 }
 
 model UserProject {
-  id          String    @id @default(cuid())
-  userId      String
-  projectId   String?
-  customJson  Json?
-  status      String    @default("not_started")
-  githubUrl   String?
-  notes       String?
-  startedAt   DateTime?
-  completedAt DateTime?
-  updatedAt   DateTime  @updatedAt
+  id             String    @id @default(cuid())
+  userId         String
+  projectId      String?
+  customJson     Json?
+  status         String    @default("not_started")
+  githubUrl      String?
+  notes          String?
+  repoAnalysis   Json?
+  repoAnalyzedAt DateTime?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  updatedAt      DateTime  @updatedAt
 
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -297,10 +330,33 @@ model Activity {
 }
 
 model AiCache {
-  key       String   @id
+  key       String    @id
   feature   String
   output    Json
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  expiresAt DateTime?
 
   @@index([feature])
+  @@index([expiresAt])
+  @@index([createdAt])
+}
+
+model StudySession {
+  id              String    @id @default(cuid())
+  userId          String
+  roadmapTaskId   String?
+  skillId         String?
+  startedAt       DateTime
+  lastResumedAt   DateTime?
+  endedAt         DateTime?
+  durationSeconds Int       @default(0)
+  status          String    @default("running") // running | paused | completed | discarded
+  createdAt       DateTime  @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmapTask RoadmapTask? @relation(fields: [roadmapTaskId], references: [id], onDelete: SetNull)
+  skill       Skill?       @relation(fields: [skillId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([startedAt])
 }

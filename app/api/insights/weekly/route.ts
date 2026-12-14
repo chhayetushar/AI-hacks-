@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { computeSkillGaps } from "@/lib/core/gaps";
 import { calculateStreakDays } from "@/lib/core/streaks";
 import { callGeminiStructured } from "@/lib/ai/client";
@@ -24,13 +25,13 @@ function getIsoWeekKey(date: Date): string {
 
 const bodySchema = z.object({ refresh: z.boolean().optional() }).optional();
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const raw = await request.json().catch(() => ({}));
     const body = bodySchema.parse(raw) ?? {};
 
-    const rate = checkAiRateLimit(session.userId);
+    const rate = await checkAiRateLimit(session.userId);
     if (!rate.allowed) {
       return apiError("RATE_LIMITED", `Rate limit reached. Retry in ${rate.retryAfterSeconds}s.`, 429);
     }
@@ -114,4 +115,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

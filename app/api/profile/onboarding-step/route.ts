@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { onboardingStepSchema } from "@/lib/validators/profile";
 import {
   awardBadgeByCode,
@@ -10,7 +11,7 @@ import {
   syncUserSkills,
 } from "@/lib/profile-service";
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const body = await request.json();
@@ -111,4 +112,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

@@ -2,16 +2,30 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { computeSkillGaps } from "@/lib/core/gaps";
 import { evaluateAdaptationTriggers } from "@/lib/core/roadmap";
-import { calculateStreakDays } from "@/lib/core/streaks";
+import {
+  buildStudyHeatmap,
+  calculateStreakDays,
+  toLocalDateKey,
+} from "@/lib/core/streaks";
 import { loadUserRoleGapInputs } from "@/lib/gap-service";
 import { selfLevelToScore } from "@/lib/utils";
 
-export async function GET() {
+export const GET = withApiContext(async function GET(request: Request) {
   try {
     const session = await requireSessionUser();
     const userId = session.userId;
+    const { searchParams } = new URL(request.url);
+    const rawOffset = Number(searchParams.get("tzOffset") ?? 0);
+    const tzOffsetMinutes = Number.isFinite(rawOffset)
+      ? Math.max(-840, Math.min(840, Math.trunc(rawOffset)))
+      : 0;
+    const now = new Date();
+    const heatmapWindowStart = new Date(
+      now.getTime() - 366 * 24 * 60 * 60 * 1000
+    );
 
     const [
       user,
@@ -21,6 +35,7 @@ export async function GET() {
       allBadges,
       userBadges,
       activities,
+      studySessions,
       userSkills,
       inputs,
     ] = await Promise.all([
@@ -53,9 +68,23 @@ export async function GET() {
         include: { badge: true },
       }),
       prisma.activity.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        take: 90,
+        where: {
+          userId,
+          createdAt: { gte: heatmapWindowStart },
+        },
+        select: { createdAt: true },
+        orderBy: { createdAt: "asc" },
+      }),
+      prisma.studySession.findMany({
+        where: {
+          userId,
+          status: "completed",
+        },
+        select: {
+          durationSeconds: true,
+          roadmapTaskId: true,
+          startedAt: true,
+        },
       }),
       prisma.userSkill.findMany({
         where: { userId },
@@ -87,19 +116,38 @@ export async function GET() {
       Math.round(
         activeTasks.reduce((sum, t) => sum + t.estimatedHours, 0) * 10
       ) / 10;
-    const hoursLogged =
-      Math.round(
-        doneTasks.reduce(
-          (sum, t) => sum + (t.hoursSpent ?? t.estimatedHours),
-          0
-        ) * 10
-      ) / 10;
-
-    const streakDays = calculateStreakDays(activities.map((a) => a.createdAt));
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const checkedInToday = activities.some(
-      (a) => a.createdAt.toISOString().slice(0, 10) === todayKey
+    const taskHoursLogged = activeTasks.reduce(
+      (sum, t) =>
+        sum + (t.done ? (t.hoursSpent ?? t.estimatedHours) : (t.hoursSpent ?? 0)),
+      0
     );
+    const activeTaskIds = new Set(activeTasks.map((t) => t.id));
+    const unlinkedSessionHours = studySessions.reduce(
+      (sum, s) =>
+        s.roadmapTaskId && activeTaskIds.has(s.roadmapTaskId)
+          ? sum
+          : sum + s.durationSeconds / 3600,
+      0
+    );
+    const hoursLogged =
+      Math.round((taskHoursLogged + unlinkedSessionHours) * 10) / 10;
+
+    const activityDates = activities.map((a) => a.createdAt);
+    const streakDays = calculateStreakDays(activityDates, now, tzOffsetMinutes);
+    const todayKey = toLocalDateKey(now, tzOffsetMinutes);
+    const checkedInToday = activityDates.some(
+      (d) => toLocalDateKey(d, tzOffsetMinutes) === todayKey
+    );
+    const studyHeatmapDays = buildStudyHeatmap(activityDates, {
+      referenceDate: now,
+      tzOffsetMinutes,
+      days: 365,
+    });
+    const studyHeatmap = {
+      days: studyHeatmapDays,
+      totalActivities: activityDates.length,
+      activeDays: studyHeatmapDays.filter((d) => d.count > 0).length,
+    };
 
     const skillsImproved = userSkills.filter(
       (us) =>
@@ -250,6 +298,7 @@ export async function GET() {
         skillsRadar: skillsRadarChart,
       },
       milestones: milestones.slice(0, 6),
+      studyHeatmap,
       badges: allBadges.map((b) => ({
         ...b,
         earned: earnedBadgeMap.has(b.code),
@@ -260,4 +309,4 @@ export async function GET() {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

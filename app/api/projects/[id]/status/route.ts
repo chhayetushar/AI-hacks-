@@ -4,12 +4,27 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { syncUserBadges } from "@/lib/badge-service";
+import { loadUserRoleGapInputs } from "@/lib/gap-service";
+import { logger } from "@/lib/logger";
+import { analyzeGithubProjectRepo } from "@/lib/project-analysis-service";
+import { isValidHttpUrl } from "@/lib/utils";
 
 const statusSchema = z.object({
   status: z.enum(["not_started", "in_progress", "completed"]),
-  githubUrl: z.string().trim().max(300).optional().nullable(),
+  githubUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((val) => val === "" || isValidHttpUrl(val), {
+      message: "GitHub URL must be a valid http or https URL.",
+    })
+    .transform((val) => (val === "" ? null : val))
+    .optional()
+    .nullable(),
   notes: z.string().trim().max(1500).optional().nullable(),
+  reanalyze: z.boolean().optional(),
   customProject: z
     .object({
       title: z.string(),
@@ -21,7 +36,7 @@ const statusSchema = z.object({
     .optional(),
 });
 
-export async function PATCH(
+export const PATCH = withApiContext(async function PATCH(
   request: NextRequest,
   ctx: RouteContext<"/api/projects/[id]/status">
 ) {
@@ -38,6 +53,7 @@ export async function PATCH(
     });
 
     let previousStatus = "not_started";
+    let previousGithubUrl: string | null = null;
     let saved;
 
     if (seedProject) {
@@ -45,14 +61,16 @@ export async function PATCH(
         where: { userId: session.userId, projectId: seedProject.id },
       });
       previousStatus = existing?.status ?? "not_started";
+      previousGithubUrl = existing?.githubUrl ?? null;
 
       if (existing) {
         saved = await prisma.userProject.update({
           where: { id: existing.id },
           data: {
             status: input.status,
-            githubUrl: input.githubUrl ?? existing.githubUrl,
-            notes: input.notes ?? existing.notes,
+            githubUrl:
+              input.githubUrl !== undefined ? input.githubUrl : existing.githubUrl,
+            notes: input.notes !== undefined ? input.notes : existing.notes,
             startedAt:
               input.status !== "not_started"
                 ? existing.startedAt ?? new Date()
@@ -76,12 +94,17 @@ export async function PATCH(
       }
     } else if (existingByUserProjectId) {
       previousStatus = existingByUserProjectId.status;
+      previousGithubUrl = existingByUserProjectId.githubUrl ?? null;
       saved = await prisma.userProject.update({
         where: { id: existingByUserProjectId.id },
         data: {
           status: input.status,
-          githubUrl: input.githubUrl ?? existingByUserProjectId.githubUrl,
-          notes: input.notes ?? existingByUserProjectId.notes,
+          githubUrl:
+            input.githubUrl !== undefined
+              ? input.githubUrl
+              : existingByUserProjectId.githubUrl,
+          notes:
+            input.notes !== undefined ? input.notes : existingByUserProjectId.notes,
           completedAt:
             input.status === "completed"
               ? existingByUserProjectId.completedAt ?? new Date()
@@ -89,22 +112,26 @@ export async function PATCH(
         },
       });
     } else if (input.customProject) {
-      const existingCustom = await prisma.userProject.findFirst({
+      const customRows = await prisma.userProject.findMany({
         where: { userId: session.userId, projectId: null },
       });
-      // Create new tracked custom UserProject
-      const matchesTitle =
-        existingCustom &&
-        (existingCustom.customJson as { title?: string } | null)?.title ===
-          input.customProject.title;
-      if (matchesTitle && existingCustom) {
+      const existingCustom = customRows.find(
+        (up) =>
+          (up.customJson as { title?: string } | null)?.title?.toLowerCase() ===
+          input.customProject!.title.toLowerCase()
+      );
+      if (existingCustom) {
         previousStatus = existingCustom.status;
+        previousGithubUrl = existingCustom.githubUrl ?? null;
         saved = await prisma.userProject.update({
           where: { id: existingCustom.id },
           data: {
             status: input.status,
-            githubUrl: input.githubUrl ?? existingCustom.githubUrl,
-            notes: input.notes ?? existingCustom.notes,
+            githubUrl:
+              input.githubUrl !== undefined
+                ? input.githubUrl
+                : existingCustom.githubUrl,
+            notes: input.notes !== undefined ? input.notes : existingCustom.notes,
             completedAt: input.status === "completed" ? new Date() : null,
           },
         });
@@ -125,6 +152,59 @@ export async function PATCH(
       return apiError("NOT_FOUND", "Project not found.", 404);
     }
 
+    // Non-blocking GitHub repository verification & analysis when URL is added/changed or re-analyze requested
+    const effectiveGithubUrl = saved.githubUrl?.trim() || null;
+    const githubUrlChanged = effectiveGithubUrl !== (previousGithubUrl?.trim() || null);
+    const shouldAnalyzeRepo =
+      Boolean(effectiveGithubUrl) &&
+      (githubUrlChanged || Boolean(input.reanalyze) || !saved.repoAnalysis);
+
+    if (!effectiveGithubUrl && (saved.repoAnalysis || saved.repoAnalyzedAt)) {
+      saved = await prisma.userProject.update({
+        where: { id: saved.id },
+        data: {
+          repoAnalysis: Prisma.DbNull,
+          repoAnalyzedAt: null,
+        },
+      });
+    } else if (shouldAnalyzeRepo && effectiveGithubUrl) {
+      try {
+        const inputs = await loadUserRoleGapInputs(session.userId);
+        const roleName = inputs.targetRole?.name ?? "Software Engineer";
+        const targetRoleSkills =
+          inputs.targetRole?.roleSkills.map((rs) => rs.skill.name) ?? [];
+        const projectTitle =
+          seedProject?.title ??
+          input.customProject?.title ??
+          (saved.customJson as { title?: string } | null)?.title ??
+          "Portfolio Project";
+
+        const analysis = await analyzeGithubProjectRepo({
+          userId: session.userId,
+          githubUrl: effectiveGithubUrl,
+          roleName,
+          targetRoleSkills,
+          projectTitle,
+          bypassCache: Boolean(input.reanalyze),
+        });
+
+        saved = await prisma.userProject.update({
+          where: { id: saved.id },
+          data: {
+            repoAnalysis: analysis as unknown as Prisma.InputJsonValue,
+            repoAnalyzedAt: new Date(),
+          },
+        });
+      } catch (analysisErr) {
+        logger.warn("[GITHUB_ANALYZER_NONBLOCKING]", {
+          error:
+            analysisErr instanceof Error
+              ? analysisErr.message
+              : "unknown error",
+        });
+      }
+    }
+
     // Award XP + capped skill bump (+5 up to 85) when newly completed
     let unlockedBadges: { code: string; name: string }[] = [];
     if (previousStatus !== "completed" && input.status === "completed") {
@@ -134,7 +214,10 @@ export async function PATCH(
 
       if (practicedSkills.length > 0) {
         const dbSkills = await prisma.skill.findMany({
-          where: { name: { in: practicedSkills } },
+          where: {
+            name: { in: practicedSkills },
+            OR: [{ createdByUserId: null }, { createdByUserId: session.userId }],
+          },
         });
         for (const sk of dbSkills) {
           const existingUs = await prisma.userSkill.findUnique({
@@ -184,4 +267,4 @@ export async function PATCH(
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

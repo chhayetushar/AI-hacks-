@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 
-export async function GET(
+export const GET = withApiContext(async function GET(
   _req: NextRequest,
   ctx: RouteContext<"/api/roles/[id]">
 ) {
@@ -34,4 +35,4 @@ export async function GET(
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

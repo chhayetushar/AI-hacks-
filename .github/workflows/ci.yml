@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Migrate, Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pathfinder
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d pathfinder"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pathfinder
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/pathfinder
+      JWT_SECRET: ci-dummy-jwt-secret-must-be-at-least-32-chars
+      ENABLE_DEMO_LOGIN: "true"
+      GEMINI_MODEL: gemini-4-hydrogen
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      - name: Seed database cleanly (run 1)
+        run: npm run db:seed
+
+      - name: Verify seed idempotency (run 2)
+        run: npm run db:seed
+
+      - name: Verify seeded PostgreSQL row counts
+        run: |
+          node <<'EOF'
+          const { PrismaClient } = require("@prisma/client");
+          const prisma = new PrismaClient();
+          (async () => {
+            const [skills] = await prisma.$queryRaw`SELECT count(*)::int AS count FROM "Skill"`;
+            const [demos] = await prisma.$queryRaw`SELECT count(*)::int AS count FROM "User" WHERE email = 'demo@pathfinder.ai'`;
+            console.log({ skills: skills.count, demos: demos.count });
+            if (skills.count !== 91) {
+              throw new Error(`Expected 91 skills, got ${skills.count}`);
+            }
+            if (demos.count !== 1) {
+              throw new Error(`Expected 1 demo user, got ${demos.count}`);
+            }
+            await prisma.$disconnect();
+          })().catch(async (err) => {
+            console.error(err);
+            await prisma.$disconnect();
+            process.exit(1);
+          });
+          EOF
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build Next.js application
+        run: npm run build
+
+  docker:
+    name: Docker Image Build Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production Docker image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: pathfinder-ai:ci

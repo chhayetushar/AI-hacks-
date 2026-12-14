@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { computeSkillGaps } from "@/lib/core/gaps";
 import { callGeminiStructured } from "@/lib/ai/client";
 import { checkAiRateLimit } from "@/lib/ai/rate-limit";
@@ -19,13 +20,13 @@ const reqSchema = z
   })
   .optional();
 
-export async function POST(request: Request) {
+export const POST = withApiContext(async function POST(request: Request) {
   try {
     const session = await requireSessionUser();
     const raw = await request.json().catch(() => ({}));
     const body = reqSchema.parse(raw) ?? {};
 
-    const rate = checkAiRateLimit(session.userId);
+    const rate = await checkAiRateLimit(session.userId);
     if (!rate.allowed) {
       return apiError("RATE_LIMITED", `Rate limit reached. Retry in ${rate.retryAfterSeconds}s.`, 429);
     }
@@ -141,6 +142,8 @@ export async function POST(request: Request) {
         status: tracked?.status ?? "not_started",
         githubUrl: tracked?.githubUrl ?? "",
         notes: tracked?.notes ?? "",
+        repoAnalysis: tracked?.repoAnalysis ?? null,
+        repoAnalyzedAt: tracked?.repoAnalyzedAt ?? null,
         lockedHint:
           p.difficulty === "intermediate" && beginnerDone === 0
             ? "Finish 1 beginner project to unlock intermediate recommendation bonus"
@@ -174,6 +177,8 @@ export async function POST(request: Request) {
           status: tracked?.status ?? "not_started",
           githubUrl: tracked?.githubUrl ?? "",
           notes: tracked?.notes ?? "",
+          repoAnalysis: tracked?.repoAnalysis ?? null,
+          repoAnalyzedAt: tracked?.repoAnalyzedAt ?? null,
           lockedHint: null,
         };
       });
@@ -192,4 +197,4 @@ export async function POST(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

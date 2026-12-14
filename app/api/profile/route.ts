@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireSessionUser } from "@/lib/auth";
 import { apiError, handleApiError } from "@/lib/api-response";
+import { withApiContext } from "@/lib/request-context";
 import { fullProfileUpdateSchema } from "@/lib/validators/profile";
 import {
   awardBadgeByCode,
@@ -10,7 +11,7 @@ import {
   syncUserSkills,
 } from "@/lib/profile-service";
 
-export async function GET() {
+export const GET = withApiContext(async function GET() {
   try {
     const session = await requireSessionUser();
     const data = await getFullUserProfile(session.userId);
@@ -21,9 +22,9 @@ export async function GET() {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});
 
-export async function PUT(request: Request) {
+export const PUT = withApiContext(async function PUT(request: Request) {
   try {
     const session = await requireSessionUser();
     const body = await request.json();
@@ -100,4 +101,4 @@ export async function PUT(request: Request) {
   } catch (err) {
     return handleApiError(err);
   }
-}
+});

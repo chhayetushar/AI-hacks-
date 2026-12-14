@@ -1,7 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaClient, Prisma } from "@prisma/client";
+import { loadNextCompatibleEnv } from "../lib/env-loader";
 import skillsJson from "./seed-data/skills.json";
 import rolesJson from "./seed-data/roles.json";
 import projectsJson from "./seed-data/projects.json";
@@ -9,30 +8,14 @@ import questionsJson from "./seed-data/questions.json";
 import badgesJson from "./seed-data/badges.json";
 
 function loadEnvIfNeeded() {
-  for (const filename of [".env.local", ".env"]) {
-    const fullPath = path.resolve(process.cwd(), filename);
-    if (!fs.existsSync(fullPath)) continue;
-    const content = fs.readFileSync(fullPath, "utf8");
-    for (const rawLine of content.split(/\r?\n/)) {
-      const line = rawLine.trim();
-      if (!line || line.startsWith("#")) continue;
-      const eq = line.indexOf("=");
-      if (eq <= 0) continue;
-      const key = line.slice(0, eq).trim();
-      let val = line.slice(eq + 1).trim();
-      if (
-        (val.startsWith('"') && val.endsWith('"')) ||
-        (val.startsWith("'") && val.endsWith("'"))
-      ) {
-        val = val.slice(1, -1);
-      }
-      if (process.env[key] === undefined) {
-        process.env[key] = val;
-      }
-    }
-  }
+  loadNextCompatibleEnv();
   if (!process.env.DATABASE_URL) {
-    process.env.DATABASE_URL = "file:./dev.db";
+    throw new Error(
+      "DATABASE_URL is not set. Configure PostgreSQL in .env.local or .env before seeding."
+    );
+  }
+  if (!process.env.DIRECT_URL) {
+    process.env.DIRECT_URL = process.env.DATABASE_URL;
   }
 }
 
@@ -152,10 +135,11 @@ async function main() {
   }
   console.log(`Seeded ${projectMap.size} projects.`);
 
-  // 4. Seed Interview Questions (idempotent by deleting seeded questions without attempts or matching role+question)
+  // 4. Seed Interview Questions (idempotent upserts)
   let questionCount = 0;
   const firstQuestionByRole = new Map<string, string>();
-  for (const q of questionsJson) {
+  for (let idx = 0; idx < questionsJson.length; idx++) {
+    const q = questionsJson[idx];
     const roleId = roleMap.get(q.roleSlug);
     if (!roleId) {
       throw new Error(`Missing role slug "${q.roleSlug}" in interview questions`);
@@ -163,29 +147,25 @@ async function main() {
     const existing = await prisma.interviewQuestion.findFirst({
       where: { roleId, question: q.question },
     });
-    if (existing) {
-      await prisma.interviewQuestion.update({
-        where: { id: existing.id },
-        data: {
-          category: q.category,
-          idealPoints: q.idealPoints as Prisma.InputJsonValue,
-        },
-      });
-      if (!firstQuestionByRole.has(q.roleSlug)) {
-        firstQuestionByRole.set(q.roleSlug, existing.id);
-      }
-    } else {
-      const created = await prisma.interviewQuestion.create({
-        data: {
-          roleId,
-          category: q.category,
-          question: q.question,
-          idealPoints: q.idealPoints as Prisma.InputJsonValue,
-        },
-      });
-      if (!firstQuestionByRole.has(q.roleSlug)) {
-        firstQuestionByRole.set(q.roleSlug, created.id);
-      }
+    const questionId = existing?.id ?? `seed-iq-${q.roleSlug}-${idx + 1}`;
+    const savedQuestion = await prisma.interviewQuestion.upsert({
+      where: { id: questionId },
+      update: {
+        roleId,
+        category: q.category,
+        question: q.question,
+        idealPoints: q.idealPoints as Prisma.InputJsonValue,
+      },
+      create: {
+        id: questionId,
+        roleId,
+        category: q.category,
+        question: q.question,
+        idealPoints: q.idealPoints as Prisma.InputJsonValue,
+      },
+    });
+    if (!firstQuestionByRole.has(q.roleSlug)) {
+      firstQuestionByRole.set(q.roleSlug, savedQuestion.id);
     }
     questionCount += 1;
   }
@@ -212,42 +192,63 @@ async function main() {
   }
   console.log(`Seeded ${badgeMap.size} badges.`);
 
-  // 6. Seed Demo Student (idempotent reset of demo user progress)
+  // 6. Seed Demo Student (idempotent upserts preserving IDs and realistic history)
   const demoEmail = "demo@pathfinder.ai";
   const demoPasswordHash = await bcrypt.hash("DemoStudent@2026", 10);
   const aimlRoleId = roleMap.get("ai-ml-engineer");
   if (!aimlRoleId) throw new Error("ai-ml-engineer role missing");
 
-  const existingDemo = await prisma.user.findUnique({ where: { email: demoEmail } });
-  if (existingDemo) {
-    await prisma.user.delete({ where: { id: existingDemo.id } });
-  }
-
-  const demoUser = await prisma.user.create({
-    data: {
+  const demoUser = await prisma.user.upsert({
+    where: { email: demoEmail },
+    update: {
+      name: "Aarav Mehta",
+      passwordHash: demoPasswordHash,
+      xp: 480,
+      isDemo: true,
+    },
+    create: {
       email: demoEmail,
       name: "Aarav Mehta",
       passwordHash: demoPasswordHash,
       xp: 480,
       isDemo: true,
-      profile: {
-        create: {
-          degree: "B.Tech",
-          branch: "Computer Science & Engineering",
-          year: "2nd Year (Semester 4)",
-          college: "NIT Innovation Institute",
-          graduationYear: 2028,
-          interests: ["AI/ML", "Problem Solving/DSA", "Data"] as Prisma.InputJsonValue,
-          goalType: "known",
-          targetRoleId: aimlRoleId,
-          hoursPerWeek: 10,
-          timelineWeeks: 12,
-          learningStyle: "hands-on",
-          onboardingStep: 6,
-          completed: true,
-          staleFlags: {} as Prisma.InputJsonValue,
-        },
-      },
+    },
+  });
+
+  await prisma.profile.upsert({
+    where: { userId: demoUser.id },
+    update: {
+      degree: "B.Tech",
+      branch: "Computer Science & Engineering",
+      year: "2nd Year (Semester 4)",
+      college: "NIT Innovation Institute",
+      graduationYear: 2028,
+      interests: ["AI/ML", "Problem Solving/DSA", "Data"] as Prisma.InputJsonValue,
+      goalType: "known",
+      targetRoleId: aimlRoleId,
+      hoursPerWeek: 10,
+      timelineWeeks: 12,
+      learningStyle: "hands-on",
+      onboardingStep: 6,
+      completed: true,
+      staleFlags: {} as Prisma.InputJsonValue,
+    },
+    create: {
+      userId: demoUser.id,
+      degree: "B.Tech",
+      branch: "Computer Science & Engineering",
+      year: "2nd Year (Semester 4)",
+      college: "NIT Innovation Institute",
+      graduationYear: 2028,
+      interests: ["AI/ML", "Problem Solving/DSA", "Data"] as Prisma.InputJsonValue,
+      goalType: "known",
+      targetRoleId: aimlRoleId,
+      hoursPerWeek: 10,
+      timelineWeeks: 12,
+      learningStyle: "hands-on",
+      onboardingStep: 6,
+      completed: true,
+      staleFlags: {} as Prisma.InputJsonValue,
     },
   });
 
@@ -270,8 +271,14 @@ async function main() {
   for (const ds of demoSkillScores) {
     const skillId = skillMap.get(ds.slug);
     if (!skillId) continue;
-    await prisma.userSkill.create({
-      data: {
+    await prisma.userSkill.upsert({
+      where: { userId_skillId: { userId: demoUser.id, skillId } },
+      update: {
+        selfLevel: ds.selfLevel,
+        assessedScore: ds.assessedScore,
+        finalScore: ds.finalScore,
+      },
+      create: {
         userId: demoUser.id,
         skillId,
         selfLevel: ds.selfLevel,
@@ -285,43 +292,60 @@ async function main() {
   const now = Date.now();
   const daysAgo = (d: number) => new Date(now - d * 24 * 60 * 60 * 1000);
 
-  await prisma.assessmentAttempt.createMany({
-    data: [
-      {
+  const demoAttempts = [
+    {
+      id: "demo-attempt-1",
+      scoresBySkill: {
+        Python: 56,
+        Statistics: 30,
+        "Linear Algebra": 28,
+        "Pandas & NumPy": 25,
+        "Machine Learning Fundamentals": 18,
+      } as Prisma.InputJsonValue,
+      overallScore: 31,
+      createdAt: daysAgo(18),
+    },
+    {
+      id: "demo-attempt-2",
+      scoresBySkill: {
+        Python: 72,
+        Statistics: 46,
+        "Linear Algebra": 42,
+        "Pandas & NumPy": 52,
+        "Machine Learning Fundamentals": 28,
+        "Model Evaluation": 25,
+      } as Prisma.InputJsonValue,
+      overallScore: 44,
+      createdAt: daysAgo(3),
+    },
+  ];
+
+  for (const att of demoAttempts) {
+    await prisma.assessmentAttempt.upsert({
+      where: { id: att.id },
+      update: {
         userId: demoUser.id,
         roleId: aimlRoleId,
         mode: "adaptive",
         questions: [] as Prisma.InputJsonValue,
         answers: [] as Prisma.InputJsonValue,
-        scoresBySkill: {
-          Python: 56,
-          Statistics: 30,
-          "Linear Algebra": 28,
-          "Pandas & NumPy": 25,
-          "Machine Learning Fundamentals": 18,
-        } as Prisma.InputJsonValue,
-        overallScore: 31,
-        createdAt: daysAgo(18),
+        scoresBySkill: att.scoresBySkill,
+        overallScore: att.overallScore,
+        createdAt: att.createdAt,
       },
-      {
+      create: {
+        id: att.id,
         userId: demoUser.id,
         roleId: aimlRoleId,
         mode: "adaptive",
         questions: [] as Prisma.InputJsonValue,
         answers: [] as Prisma.InputJsonValue,
-        scoresBySkill: {
-          Python: 72,
-          Statistics: 46,
-          "Linear Algebra": 42,
-          "Pandas & NumPy": 52,
-          "Machine Learning Fundamentals": 28,
-          "Model Evaluation": 25,
-        } as Prisma.InputJsonValue,
-        overallScore: 44,
-        createdAt: daysAgo(3),
+        scoresBySkill: att.scoresBySkill,
+        overallScore: att.overallScore,
+        createdAt: att.createdAt,
       },
-    ],
-  });
+    });
+  }
 
   // Historical + latest GapReport
   const demoGapPayload = {
@@ -401,8 +425,17 @@ async function main() {
     recommendedNextStep: "Continue Week 4 Pandas & Data Visualization tasks and apply them in the Churn Prediction API project.",
   };
 
-  await prisma.gapReport.create({
-    data: {
+  await prisma.gapReport.upsert({
+    where: { id: "demo-gap-1" },
+    update: {
+      userId: demoUser.id,
+      roleId: aimlRoleId,
+      readiness: 38,
+      data: { ...demoGapPayload, readinessScore: 38 } as Prisma.InputJsonValue,
+      createdAt: daysAgo(18),
+    },
+    create: {
+      id: "demo-gap-1",
       userId: demoUser.id,
       roleId: aimlRoleId,
       readiness: 38,
@@ -410,8 +443,17 @@ async function main() {
       createdAt: daysAgo(18),
     },
   });
-  await prisma.gapReport.create({
-    data: {
+  await prisma.gapReport.upsert({
+    where: { id: "demo-gap-2" },
+    update: {
+      userId: demoUser.id,
+      roleId: aimlRoleId,
+      readiness: 47,
+      data: { ...demoGapPayload, readinessScore: 47 } as Prisma.InputJsonValue,
+      createdAt: daysAgo(3),
+    },
+    create: {
+      id: "demo-gap-2",
       userId: demoUser.id,
       roleId: aimlRoleId,
       readiness: 47,
@@ -578,8 +620,20 @@ async function main() {
     })),
   };
 
-  const roadmap = await prisma.roadmap.create({
-    data: {
+  const roadmap = await prisma.roadmap.upsert({
+    where: { id: "demo-roadmap-v1" },
+    update: {
+      userId: demoUser.id,
+      roleId: aimlRoleId,
+      version: 1,
+      active: true,
+      title: roadmapJsonData.title,
+      hoursPerWeek: 10,
+      weeks: 12,
+      data: roadmapJsonData as Prisma.InputJsonValue,
+    },
+    create: {
+      id: "demo-roadmap-v1",
       userId: demoUser.id,
       roleId: aimlRoleId,
       version: 1,
@@ -596,21 +650,26 @@ async function main() {
       const t = w.tasks[i];
       const skillId = skillMap.get(t.skill) ?? null;
       const skillDef = skillsJson.find((s) => s.slug === t.skill);
-      await prisma.roadmapTask.create({
-        data: {
-          roadmapId: roadmap.id,
-          weekNumber: w.weekNumber,
-          orderIndex: i,
-          title: t.title,
-          description: `${w.phase} — ${w.focus}`,
-          type: t.type,
-          skillId,
-          estimatedHours: t.hours,
-          resources: (skillDef?.resources ?? []) as Prisma.InputJsonValue,
-          done: t.done,
-          doneAt: t.done ? daysAgo(Math.max(1, 16 - w.weekNumber * 3 - i)) : null,
-          hoursSpent: t.done ? t.hours : null,
-        },
+      const taskId = `demo-task-w${w.weekNumber}-${i + 1}`;
+      const taskData = {
+        roadmapId: roadmap.id,
+        weekNumber: w.weekNumber,
+        orderIndex: i,
+        title: t.title,
+        description: `${w.phase} — ${w.focus}`,
+        type: t.type,
+        skillId,
+        estimatedHours: t.hours,
+        resources: (skillDef?.resources ?? []) as Prisma.InputJsonValue,
+        done: t.done,
+        xpAwarded: t.done,
+        doneAt: t.done ? daysAgo(Math.max(1, 16 - w.weekNumber * 3 - i)) : null,
+        hoursSpent: t.done ? t.hours : null,
+      };
+      await prisma.roadmapTask.upsert({
+        where: { id: taskId },
+        update: taskData,
+        create: { id: taskId, ...taskData },
       });
     }
   }
@@ -619,66 +678,79 @@ async function main() {
   const proj1 = projectMap.get("Student Exam Score Predictor & Error Explorer");
   const proj2 = projectMap.get("Customer Churn Prediction API with FastAPI");
   if (proj1) {
-    await prisma.userProject.create({
-      data: {
-        userId: demoUser.id,
-        projectId: proj1,
-        status: "completed",
-        githubUrl: "https://github.com/demo-student/exam-score-predictor",
-        notes: "Built baseline vs Random Forest comparison; MAE dropped from 6.8 to 4.3 after fixing missing attendance imputation inside Pipeline.",
-        startedAt: daysAgo(15),
-        completedAt: daysAgo(5),
-      },
+    const p1Data = {
+      userId: demoUser.id,
+      projectId: proj1,
+      status: "completed",
+      githubUrl: "https://github.com/demo-student/exam-score-predictor",
+      notes: "Built baseline vs Random Forest comparison; MAE dropped from 6.8 to 4.3 after fixing missing attendance imputation inside Pipeline.",
+      startedAt: daysAgo(15),
+      completedAt: daysAgo(5),
+    };
+    await prisma.userProject.upsert({
+      where: { id: "demo-user-project-1" },
+      update: p1Data,
+      create: { id: "demo-user-project-1", ...p1Data },
     });
   }
   if (proj2) {
-    await prisma.userProject.create({
-      data: {
-        userId: demoUser.id,
-        projectId: proj2,
-        status: "in_progress",
-        notes: "Working on ColumnTransformer and PR-AUC threshold calibration before wrapping in FastAPI.",
-        startedAt: daysAgo(2),
-      },
+    const p2Data = {
+      userId: demoUser.id,
+      projectId: proj2,
+      status: "in_progress",
+      notes: "Working on ColumnTransformer and PR-AUC threshold calibration before wrapping in FastAPI.",
+      startedAt: daysAgo(2),
+    };
+    await prisma.userProject.upsert({
+      where: { id: "demo-user-project-2" },
+      update: p2Data,
+      create: { id: "demo-user-project-2", ...p2Data },
     });
   }
 
   // Demo Interview Attempt
   const aimlQ = firstQuestionByRole.get("ai-ml-engineer");
   if (aimlQ) {
-    await prisma.interviewAttempt.create({
-      data: {
-        userId: demoUser.id,
-        questionId: aimlQ,
-        answer:
-          "The bias-variance tradeoff balances underfitting (high bias from overly simple models) against overfitting (high variance fitting training noise). I diagnose overfitting by comparing training vs validation loss/error and mitigate it via cross-validation, regularization, simpler features, or more training samples.",
+    const interviewData = {
+      userId: demoUser.id,
+      questionId: aimlQ,
+      answer:
+        "The bias-variance tradeoff balances underfitting (high bias from overly simple models) against overfitting (high variance fitting training noise). I diagnose overfitting by comparing training vs validation loss/error and mitigate it via cross-validation, regularization, simpler features, or more training samples.",
+      score: 8,
+      feedback: {
         score: 8,
-        feedback: {
-          score: 8,
-          strengths: [
-            "Clearly contrasted high bias vs high variance with train/validation comparison",
-            "Named concrete mitigations including regularization and cross-validation",
-          ],
-          improvements: [
-            "Mention learning curves explicitly as a visual diagnostic tool",
-          ],
-          modelAnswerOutline:
-            "Define bias & variance -> explain train vs validation error gap -> give concrete diagnostics (learning curves) -> list targeted fixes.",
-        } as Prisma.InputJsonValue,
-        createdAt: daysAgo(2),
-      },
+        strengths: [
+          "Clearly contrasted high bias vs high variance with train/validation comparison",
+          "Named concrete mitigations including regularization and cross-validation",
+        ],
+        improvements: [
+          "Mention learning curves explicitly as a visual diagnostic tool",
+        ],
+        modelAnswerOutline:
+          "Define bias & variance -> explain train vs validation error gap -> give concrete diagnostics (learning curves) -> list targeted fixes.",
+      } as Prisma.InputJsonValue,
+      createdAt: daysAgo(2),
+    };
+    await prisma.interviewAttempt.upsert({
+      where: { id: "demo-interview-1" },
+      update: interviewData,
+      create: { id: "demo-interview-1", ...interviewData },
     });
   }
 
   // Demo Activities (8-day streak)
   for (let d = 0; d < 8; d++) {
-    await prisma.activity.create({
-      data: {
-        userId: demoUser.id,
-        type: d === 0 ? "checkin" : d % 2 === 0 ? "task_done" : "checkin",
-        meta: { hours: 1.5, dayOffset: d } as Prisma.InputJsonValue,
-        createdAt: daysAgo(d),
-      },
+    const actId = `demo-activity-d${d}`;
+    const actData = {
+      userId: demoUser.id,
+      type: d === 0 ? "checkin" : d % 2 === 0 ? "task_done" : "checkin",
+      meta: { hours: 1.5, dayOffset: d } as Prisma.InputJsonValue,
+      createdAt: daysAgo(d),
+    };
+    await prisma.activity.upsert({
+      where: { id: actId },
+      update: actData,
+      create: { id: actId, ...actData },
     });
   }
 
@@ -694,8 +766,10 @@ async function main() {
   for (const code of earnedCodes) {
     const badgeId = badgeMap.get(code);
     if (!badgeId) continue;
-    await prisma.userBadge.create({
-      data: {
+    await prisma.userBadge.upsert({
+      where: { userId_badgeId: { userId: demoUser.id, badgeId } },
+      update: { earnedAt: daysAgo(2) },
+      create: {
         userId: demoUser.id,
         badgeId,
         earnedAt: daysAgo(2),
@@ -704,29 +778,47 @@ async function main() {
   }
 
   // Demo Mentor Chat History
-  await prisma.chatMessage.createMany({
-    data: [
-      {
+  const demoChats = [
+    {
+      id: "demo-chat-1",
+      role: "user",
+      content: "What should I focus on this week to stay on track for AI/ML Engineer?",
+      createdAt: daysAgo(1),
+    },
+    {
+      id: "demo-chat-2",
+      role: "assistant",
+      content:
+        "You finished Weeks 1–3 cleanly and already completed your Exam Score Predictor project! For Week 4 (10h budget), finish **Visualizing distributions & correlations with Seaborn** (3h) and **Build EDA section of Exam Score Predictor** (3h) in your Roadmap, then move straight into Week 7's ML Fundamentals — your largest gap at 17/100.",
+      meta: {
+        links: [
+          { label: "Open Roadmap", href: "/roadmap" },
+          { label: "View Skill Gaps", href: "/gaps" },
+        ],
+      } as Prisma.InputJsonValue,
+      createdAt: daysAgo(1),
+    },
+  ];
+  for (const ch of demoChats) {
+    await prisma.chatMessage.upsert({
+      where: { id: ch.id },
+      update: {
         userId: demoUser.id,
-        role: "user",
-        content: "What should I focus on this week to stay on track for AI/ML Engineer?",
-        createdAt: daysAgo(1),
+        role: ch.role,
+        content: ch.content,
+        meta: ch.meta,
+        createdAt: ch.createdAt,
       },
-      {
+      create: {
+        id: ch.id,
         userId: demoUser.id,
-        role: "assistant",
-        content:
-          "You finished Weeks 1–3 cleanly and already completed your Exam Score Predictor project! For Week 4 (10h budget), finish **Visualizing distributions & correlations with Seaborn** (3h) and **Build EDA section of Exam Score Predictor** (3h) in your Roadmap, then move straight into Week 7's ML Fundamentals — your largest gap at 17/100.",
-        meta: {
-          links: [
-            { label: "Open Roadmap", href: "/roadmap" },
-            { label: "View Skill Gaps", href: "/gaps" },
-          ],
-        } as Prisma.InputJsonValue,
-        createdAt: daysAgo(1),
+        role: ch.role,
+        content: ch.content,
+        meta: ch.meta,
+        createdAt: ch.createdAt,
       },
-    ],
-  });
+    });
+  }
 
   console.log("Seed completed successfully! Demo login: demo@pathfinder.ai / DemoStudent@2026");
 }

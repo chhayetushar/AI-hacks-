@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeSkillGaps,
   simulateProjectedReadiness,
+  simulateReadiness,
   type RoleSkillRequirement,
 } from "@/lib/core/gaps";
 
@@ -71,5 +72,46 @@ describe("skill-gap analysis and simulator", () => {
 
     expect(sim.projectedReadiness).toBeGreaterThan(sim.currentReadiness);
     expect(sim.delta).toBe(sim.projectedReadiness - sim.currentReadiness);
+  });
+
+  it("recomputes what-if readiness dynamically from weekly hours, timeline, and assumed skills", () => {
+    const userSkills = [
+      { skillSlug: "python", skillName: "Python", finalScore: 50 },
+      { skillSlug: "pandas-numpy", skillName: "Pandas & NumPy", finalScore: 20 },
+      { skillSlug: "machine-learning-fundamentals", skillName: "Machine Learning Fundamentals", finalScore: 0 },
+    ];
+
+    const lowBudget = simulateReadiness({
+      requirements,
+      userSkills,
+      weeklyHours: 4,
+      timelineWeeks: 4,
+      assumedLearnedSlugs: [],
+    });
+
+    const highBudget = simulateReadiness({
+      requirements,
+      userSkills,
+      weeklyHours: 20,
+      timelineWeeks: 12,
+      assumedLearnedSlugs: [],
+    });
+
+    const withAssumedMl = simulateReadiness({
+      requirements,
+      userSkills,
+      weeklyHours: 4,
+      timelineWeeks: 4,
+      assumedLearnedSlugs: ["machine-learning-fundamentals"],
+    });
+
+    expect(highBudget.projectedReadiness).toBeGreaterThan(lowBudget.projectedReadiness);
+    expect(withAssumedMl.projectedReadiness).toBeGreaterThan(lowBudget.projectedReadiness);
+    expect(withAssumedMl.remainingGapHours).toBeLessThan(lowBudget.remainingGapHours);
+    expect(
+      withAssumedMl.perSkillComparison.find(
+        (s) => s.skillSlug === "machine-learning-fundamentals"
+      )?.assumedLearned
+    ).toBe(true);
   });
 });

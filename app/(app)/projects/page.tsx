@@ -11,15 +11,19 @@ import {
   Copy,
   RefreshCw,
   Loader2,
+  ShieldCheck,
+  AlertTriangle,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/progress";
+import { Progress, Skeleton } from "@/components/ui/progress";
 import { Dialog } from "@/components/ui/dialog";
 import { OfflineModeBadge, WhyThisPopover } from "@/components/ai/explainability";
 import { useToast } from "@/components/ui/toast";
+import type { StoredRepoAnalysis } from "@/lib/project-analysis-service";
 
 interface ProjectCardItem {
   id: string;
@@ -38,14 +42,27 @@ interface ProjectCardItem {
   status: "not_started" | "in_progress" | "completed";
   githubUrl: string;
   notes: string;
+  repoAnalysis?: StoredRepoAnalysis | null;
+  repoAnalyzedAt?: string | null;
   lockedHint: string | null;
 }
+
+const RUBRIC_LABELS: {
+  key: keyof NonNullable<StoredRepoAnalysis["rubric"]>;
+  label: string;
+}[] = [
+  { key: "readmeClarity", label: "README Clarity" },
+  { key: "structure", label: "Structure & Tests" },
+  { key: "activity", label: "Recent Activity" },
+  { key: "techRelevance", label: "Role Tech Match" },
+];
 
 export default function ProjectsPage() {
   const { toast } = useToast();
   const [loading, setLoading] = React.useState(true);
   const [refreshing, setRefreshing] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const [reanalyzing, setReanalyzing] = React.useState(false);
 
   const [roleName, setRoleName] = React.useState("");
   const [projects, setProjects] = React.useState<ProjectCardItem[]>([]);
@@ -112,10 +129,14 @@ export default function ProjectsPage() {
     setEditNotes(proj.notes);
   }
 
-  async function saveProjectStatus(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitProjectUpdate(opts?: { reanalyze?: boolean }) {
     if (!activeProject) return;
-    setSaving(true);
+    const isReanalyze = Boolean(opts?.reanalyze);
+    if (isReanalyze) {
+      setReanalyzing(true);
+    } else {
+      setSaving(true);
+    }
     try {
       const res = await fetch(`/api/projects/${activeProject.id}/status`, {
         method: "PATCH",
@@ -124,6 +145,7 @@ export default function ProjectsPage() {
           status: editStatus,
           githubUrl: editGithub || null,
           notes: editNotes || null,
+          reanalyze: isReanalyze,
           ...(!activeProject.isSeedProject
             ? {
                 customProject: {
@@ -147,21 +169,63 @@ export default function ProjectsPage() {
         return;
       }
 
+      const nextRepoAnalysis =
+        (data.userProject?.repoAnalysis as StoredRepoAnalysis | null | undefined) ??
+        null;
+      const nextAnalyzedAt =
+        (data.userProject?.repoAnalyzedAt as string | null | undefined) ?? null;
+
       setProjects((prev) =>
         prev.map((p) =>
           p.id === activeProject.id
-            ? { ...p, status: editStatus, githubUrl: editGithub, notes: editNotes }
+            ? {
+                ...p,
+                status: editStatus,
+                githubUrl: editGithub,
+                notes: editNotes,
+                repoAnalysis: nextRepoAnalysis,
+                repoAnalyzedAt: nextAnalyzedAt,
+              }
             : p
         )
       );
-      setActiveProject(null);
-      toast({
-        type: "success",
-        title:
-          editStatus === "completed"
-            ? "Project completed! (+75 XP & skill boost)"
-            : "Project tracking saved",
-      });
+
+      if (isReanalyze) {
+        setActiveProject((prev) =>
+          prev
+            ? {
+                ...prev,
+                status: editStatus,
+                githubUrl: editGithub,
+                notes: editNotes,
+                repoAnalysis: nextRepoAnalysis,
+                repoAnalyzedAt: nextAnalyzedAt,
+              }
+            : null
+        );
+        toast({
+          type: nextRepoAnalysis?.status === "verified" ? "success" : "info",
+          title:
+            nextRepoAnalysis?.status === "verified"
+              ? `Repository verified (${nextRepoAnalysis.qualityScore}/100)`
+              : "Repository check finished",
+          description: nextRepoAnalysis?.errorMessage,
+        });
+      } else {
+        setActiveProject(null);
+        toast({
+          type: "success",
+          title:
+            editStatus === "completed"
+              ? "Project completed! (+75 XP & skill boost)"
+              : "Project tracking saved",
+          description:
+            nextRepoAnalysis?.status === "verified"
+              ? `GitHub repo verified (${nextRepoAnalysis.qualityScore}/100)`
+              : nextRepoAnalysis?.errorMessage,
+        });
+      }
+
       if (Array.isArray(data.unlockedBadges)) {
         for (const b of data.unlockedBadges) {
           toast({ type: "success", title: `Badge unlocked: ${b.name}` });
@@ -170,7 +234,13 @@ export default function ProjectsPage() {
       await refreshProjects();
     } finally {
       setSaving(false);
+      setReanalyzing(false);
     }
+  }
+
+  async function saveProjectStatus(e: React.FormEvent) {
+    e.preventDefault();
+    await submitProjectUpdate({ reanalyze: false });
   }
 
   if (loading) {
@@ -298,6 +368,18 @@ export default function ProjectsPage() {
                           ? "In progress"
                           : "Not started"}
                     </Badge>
+                    {proj.repoAnalysis?.status === "verified" && (
+                      <Badge variant="success">
+                        <ShieldCheck className="h-3 w-3" />
+                        Verified repo ({proj.repoAnalysis.qualityScore ?? 0}/100)
+                      </Badge>
+                    )}
+                    {proj.repoAnalysis?.status === "not_found" && (
+                      <Badge variant="outline">Repo unavailable</Badge>
+                    )}
+                    {proj.repoAnalysis?.status === "rate_limited" && (
+                      <Badge variant="outline">Check rate-limited</Badge>
+                    )}
                     <span className="inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
                       <Clock className="h-3 w-3" />~{proj.estimatedHours}h
                     </span>
@@ -411,8 +493,196 @@ export default function ProjectsPage() {
             </div>
 
             <div className="rounded-xl border border-[var(--border)] bg-[var(--accent)] p-3.5 text-xs text-[var(--foreground)]">
-              <strong>How to present this in your portfolio:</strong> Lead with the problem you solved, mention concrete metrics (MAE/latency/Lighthouse/test coverage), and highlight one design tradeoff you reasoned through.
+              <strong>How to present this in your portfolio:</strong> Lead with the problem you solved, mention real repository evidence, and highlight one design tradeoff you reasoned through.
             </div>
+
+            {/* GitHub Portfolio Verification & Analysis Panel */}
+            {(reanalyzing || saving || activeProject.repoAnalysis) && (
+              <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    {activeProject.repoAnalysis?.status === "verified" ? (
+                      <>
+                        <Badge variant="success">
+                          <ShieldCheck className="h-3 w-3" />
+                          Verified repo
+                        </Badge>
+                        <Badge variant="primary">
+                          Quality Score: {activeProject.repoAnalysis.qualityScore ?? 0}/100
+                        </Badge>
+                      </>
+                    ) : (
+                      <span className="font-semibold text-[var(--foreground)]">
+                        GitHub Portfolio Check
+                      </span>
+                    )}
+                  </div>
+                  {editGithub.trim() && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={reanalyzing || saving}
+                      onClick={() => submitProjectUpdate({ reanalyze: true })}
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${reanalyzing ? "animate-spin" : ""}`}
+                      />
+                      <span>{reanalyzing ? "Analyzing…" : "Re-analyze"}</span>
+                    </Button>
+                  )}
+                </div>
+
+                {(reanalyzing || (saving && editGithub.trim())) && (
+                  <p className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--primary)]" />
+                    Inspecting repository commits, languages, tests, and README on GitHub…
+                  </p>
+                )}
+
+                {!reanalyzing && activeProject.repoAnalysis?.status === "rate_limited" && (
+                  <div className="flex items-start gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+                    <div className="space-y-1">
+                      <p className="font-semibold">Rate-limited</p>
+                      <p className="text-[var(--muted-foreground)]">
+                        {activeProject.repoAnalysis.errorMessage ??
+                          "Rate limit reached. Try re-analyzing shortly."}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {!reanalyzing && activeProject.repoAnalysis?.status === "not_found" && (
+                  <div className="flex items-start gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+                    <div className="space-y-1">
+                      <p className="font-semibold">Repository not found or private</p>
+                      <p className="text-[var(--muted-foreground)]">
+                        {activeProject.repoAnalysis.errorMessage}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {!reanalyzing &&
+                  (activeProject.repoAnalysis?.status === "invalid_github_url" ||
+                    activeProject.repoAnalysis?.status === "error") && (
+                    <div className="flex items-start gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
+                      <p className="text-[var(--muted-foreground)]">
+                        {activeProject.repoAnalysis.errorMessage}
+                      </p>
+                    </div>
+                  )}
+
+                {!reanalyzing && activeProject.repoAnalysis?.status === "verified" && (
+                  <div className="space-y-3">
+                    {activeProject.repoAnalysis.repoMetrics && (
+                      <p className="text-[var(--muted-foreground)]">
+                        {activeProject.repoAnalysis.repoMetrics.primaryLanguage ?? "Repo"} •{" "}
+                        {activeProject.repoAnalysis.repoMetrics.recentCommitCount} commits (90d) •{" "}
+                        {activeProject.repoAnalysis.repoMetrics.stars} stars •{" "}
+                        {activeProject.repoAnalysis.repoMetrics.forks} forks
+                      </p>
+                    )}
+
+                    {activeProject.repoAnalysis.rubric && (
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        {RUBRIC_LABELS.map(({ key, label }) => {
+                          const val =
+                            activeProject.repoAnalysis?.rubric?.[key] ?? 0;
+                          return (
+                            <div
+                              key={key}
+                              className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5"
+                            >
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="font-medium">{label}</span>
+                                <span className="font-semibold text-[var(--primary)]">
+                                  {val}/25
+                                </span>
+                              </div>
+                              <Progress value={(val / 25) * 100} className="mt-1.5 h-1.5" />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {activeProject.repoAnalysis.detectedStack &&
+                      activeProject.repoAnalysis.detectedStack.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {activeProject.repoAnalysis.detectedStack.map((tech) => (
+                            <Badge key={tech} variant="outline">
+                              {tech}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {activeProject.repoAnalysis.strengths && (
+                        <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
+                          <p className="font-semibold text-[var(--foreground)]">Strengths</p>
+                          <ul className="mt-1 space-y-1 text-[var(--muted-foreground)]">
+                            {activeProject.repoAnalysis.strengths.map((s) => (
+                              <li key={s}>• {s}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {activeProject.repoAnalysis.improvements && (
+                        <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
+                          <p className="font-semibold text-[var(--foreground)]">Improvements</p>
+                          <ul className="mt-1 space-y-1 text-[var(--muted-foreground)]">
+                            {activeProject.repoAnalysis.improvements.map((imp) => (
+                              <li key={imp}>• {imp}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    {activeProject.repoAnalysis.resumeBullets &&
+                      activeProject.repoAnalysis.resumeBullets.length > 0 && (
+                        <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
+                              <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
+                              Repo-Grounded Resume Bullets
+                            </span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const bulletsText =
+                                  activeProject.repoAnalysis?.resumeBullets
+                                    ?.map((b) => `• ${b}`)
+                                    .join("\n") ?? "";
+                                navigator.clipboard?.writeText(bulletsText);
+                                toast({
+                                  type: "success",
+                                  title: "Resume bullets copied!",
+                                });
+                              }}
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                              Copy
+                            </Button>
+                          </div>
+                          <ul className="mt-1.5 space-y-1 text-[var(--muted-foreground)]">
+                            {activeProject.repoAnalysis.resumeBullets.map((b) => (
+                              <li key={b}>• {b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                  </div>
+                )}
+              </div>
+            )}
 
             <form onSubmit={saveProjectStatus} className="space-y-3 border-t border-[var(--border)] pt-3">
               <div className="grid gap-3 sm:grid-cols-2">
@@ -453,7 +723,18 @@ export default function ProjectsPage() {
                   placeholder="Write down benchmark results, challenges solved, or resume highlights..."
                 />
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
+                {editGithub.trim() && !activeProject.repoAnalysis && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={saving || reanalyzing}
+                    onClick={() => submitProjectUpdate({ reanalyze: true })}
+                  >
+                    <RefreshCw className={`h-4 w-4 ${reanalyzing ? "animate-spin" : ""}`} />
+                    <span>{reanalyzing ? "Analyzing…" : "Analyze Repo"}</span>
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"
@@ -461,7 +742,7 @@ export default function ProjectsPage() {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={saving}>
+                <Button type="submit" disabled={saving || reanalyzing}>
                   {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                   Save Project
                 </Button>

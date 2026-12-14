@@ -41,153 +41,161 @@ export async function persistRoadmapFromSpec(params: {
     preservedDoneTasks,
   } = params;
 
-  const [allSkills, prevMax] = await Promise.all([
-    prisma.skill.findMany({ select: { id: true, name: true, slug: true } }),
-    prisma.roadmap.aggregate({
-      where: { userId },
-      _max: { version: true },
-    }),
-  ]);
+  return prisma.$transaction(async (tx) => {
+    const [allSkills, prevMax] = await Promise.all([
+      tx.skill.findMany({
+        where: { OR: [{ createdByUserId: null }, { createdByUserId: userId }] },
+        select: { id: true, name: true, slug: true },
+      }),
+      tx.roadmap.aggregate({
+        where: { userId },
+        _max: { version: true },
+      }),
+    ]);
 
-  const skillIdByKey = new Map<string, string>();
-  for (const s of allSkills) {
-    skillIdByKey.set(s.slug.toLowerCase(), s.id);
-    skillIdByKey.set(s.name.toLowerCase(), s.id);
-  }
+    const skillIdByKey = new Map<string, string>();
+    for (const s of allSkills) {
+      skillIdByKey.set(s.slug.toLowerCase(), s.id);
+      skillIdByKey.set(s.name.toLowerCase(), s.id);
+    }
 
-  const nextVersion = (prevMax._max.version ?? 0) + 1;
+    const nextVersion = (prevMax._max.version ?? 0) + 1;
 
-  const roadmapDataMeta = {
-    title: spec.title,
-    summary: spec.summary,
-    totalHours: spec.totalHours,
-    deferredSkills: spec.deferredSkills ?? [],
-    phases: spec.phases.map((p) => ({
-      name: p.name,
-      weekStart: p.weekStart,
-      weekEnd: p.weekEnd,
-      goal: p.goal,
-      weeks: p.weeks.map((w) => ({
-        weekNumber: w.weekNumber,
-        focus: w.focus,
-        hoursBudget: w.hoursBudget,
-        milestone: w.milestone,
-      })),
-    })),
-  };
-
-  await prisma.roadmap.updateMany({
-    where: { userId, active: true },
-    data: { active: false },
-  });
-
-  const created = await prisma.roadmap.create({
-    data: {
-      userId,
-      roleId,
-      version: nextVersion,
-      active: true,
+    const roadmapDataMeta = {
       title: spec.title,
-      hoursPerWeek,
-      weeks,
-      changesExplanation: changesExplanation ?? null,
-      data: roadmapDataMeta as Prisma.InputJsonValue,
-    },
-  });
+      summary: spec.summary,
+      totalHours: spec.totalHours,
+      deferredSkills: spec.deferredSkills ?? [],
+      phases: spec.phases.map((p) => ({
+        name: p.name,
+        weekStart: p.weekStart,
+        weekEnd: p.weekEnd,
+        goal: p.goal,
+        weeks: p.weeks.map((w) => ({
+          weekNumber: w.weekNumber,
+          focus: w.focus,
+          hoursBudget: w.hoursBudget,
+          milestone: w.milestone,
+        })),
+      })),
+    };
 
-  const preservedWeeks = new Set(
-    (preservedDoneTasks ?? []).map((t) => t.weekNumber)
-  );
-  const taskRecords: Prisma.RoadmapTaskCreateManyInput[] = [];
-
-  for (const pt of preservedDoneTasks ?? []) {
-    taskRecords.push({
-      roadmapId: created.id,
-      weekNumber: pt.weekNumber,
-      orderIndex: pt.orderIndex,
-      title: pt.title,
-      description: pt.description,
-      type: pt.type,
-      skillId: pt.skillId,
-      estimatedHours: pt.estimatedHours,
-      resources: pt.resources,
-      done: true,
-      doneAt: pt.doneAt ?? new Date(),
-      hoursSpent: pt.hoursSpent ?? pt.estimatedHours,
+    await tx.roadmap.updateMany({
+      where: { userId, active: true },
+      data: { active: false },
     });
-  }
 
-  for (const phase of spec.phases) {
-    for (const week of phase.weeks) {
-      if (preservedWeeks.has(week.weekNumber)) {
-        // Keep completed tasks in this week and append any uncompleted new tasks if capacity remains
-        const existingDoneCount = (preservedDoneTasks ?? []).filter(
-          (t) => t.weekNumber === week.weekNumber
-        ).length;
-        const existingDoneHours = (preservedDoneTasks ?? [])
-          .filter((t) => t.weekNumber === week.weekNumber)
-          .reduce((s, t) => s + t.estimatedHours, 0);
-        let budgetUsed = existingDoneHours;
+    const created = await tx.roadmap.create({
+      data: {
+        userId,
+        roleId,
+        version: nextVersion,
+        active: true,
+        title: spec.title,
+        hoursPerWeek,
+        weeks,
+        changesExplanation: changesExplanation ?? null,
+        data: roadmapDataMeta as Prisma.InputJsonValue,
+      },
+    });
+
+    const preservedWeeks = new Set(
+      (preservedDoneTasks ?? []).map((t) => t.weekNumber)
+    );
+    const taskRecords: Prisma.RoadmapTaskCreateManyInput[] = [];
+
+    const maxPreservedOrderByWeek = new Map<number, number>();
+    for (const pt of preservedDoneTasks ?? []) {
+      const nextIdx = (maxPreservedOrderByWeek.get(pt.weekNumber) ?? -1) + 1;
+      maxPreservedOrderByWeek.set(pt.weekNumber, nextIdx);
+      taskRecords.push({
+        roadmapId: created.id,
+        weekNumber: pt.weekNumber,
+        orderIndex: nextIdx,
+        title: pt.title,
+        description: pt.description,
+        type: pt.type,
+        skillId: pt.skillId,
+        estimatedHours: pt.estimatedHours,
+        resources: pt.resources,
+        done: true,
+        xpAwarded: true,
+        doneAt: pt.doneAt ?? new Date(),
+        hoursSpent: pt.hoursSpent ?? pt.estimatedHours,
+      });
+    }
+
+    for (const phase of spec.phases) {
+      for (const week of phase.weeks) {
+        if (preservedWeeks.has(week.weekNumber)) {
+          let nextOrder = (maxPreservedOrderByWeek.get(week.weekNumber) ?? -1) + 1;
+          const existingDoneHours = (preservedDoneTasks ?? [])
+            .filter((t) => t.weekNumber === week.weekNumber)
+            .reduce((s, t) => s + t.estimatedHours, 0);
+          let budgetUsed = existingDoneHours;
+          week.tasks.forEach((task) => {
+            const alreadyDone = completedTitles?.has(task.title.toLowerCase()) ?? false;
+            if (alreadyDone) return;
+            if (budgetUsed + task.estimatedHours > hoursPerWeek) return;
+            budgetUsed += task.estimatedHours;
+            const key = task.skill.trim().toLowerCase();
+            const skillId = skillIdByKey.get(key) ?? null;
+            taskRecords.push({
+              roadmapId: created.id,
+              weekNumber: week.weekNumber,
+              orderIndex: nextOrder++,
+              title: task.title,
+              description: task.description,
+              type: task.type,
+              skillId,
+              estimatedHours: task.estimatedHours,
+              resources: task.resources as unknown as Prisma.InputJsonValue,
+              done: false,
+              xpAwarded: false,
+              doneAt: null,
+              hoursSpent: null,
+            });
+          });
+          continue;
+        }
+
         week.tasks.forEach((task, idx) => {
-          const alreadyDone = completedTitles?.has(task.title.toLowerCase()) ?? false;
-          if (alreadyDone) return;
-          if (budgetUsed + task.estimatedHours > hoursPerWeek) return;
-          budgetUsed += task.estimatedHours;
           const key = task.skill.trim().toLowerCase();
           const skillId = skillIdByKey.get(key) ?? null;
+          const alreadyDone = completedTitles?.has(task.title.toLowerCase()) ?? false;
           taskRecords.push({
             roadmapId: created.id,
             weekNumber: week.weekNumber,
-            orderIndex: existingDoneCount + idx,
+            orderIndex: idx,
             title: task.title,
             description: task.description,
             type: task.type,
             skillId,
             estimatedHours: task.estimatedHours,
             resources: task.resources as unknown as Prisma.InputJsonValue,
-            done: false,
-            doneAt: null,
-            hoursSpent: null,
+            done: alreadyDone,
+            xpAwarded: alreadyDone,
+            doneAt: alreadyDone ? new Date() : null,
+            hoursSpent: alreadyDone ? task.estimatedHours : null,
           });
         });
-        continue;
       }
-
-      week.tasks.forEach((task, idx) => {
-        const key = task.skill.trim().toLowerCase();
-        const skillId = skillIdByKey.get(key) ?? null;
-        const alreadyDone = completedTitles?.has(task.title.toLowerCase()) ?? false;
-        taskRecords.push({
-          roadmapId: created.id,
-          weekNumber: week.weekNumber,
-          orderIndex: idx,
-          title: task.title,
-          description: task.description,
-          type: task.type,
-          skillId,
-          estimatedHours: task.estimatedHours,
-          resources: task.resources as unknown as Prisma.InputJsonValue,
-          done: alreadyDone,
-          doneAt: alreadyDone ? new Date() : null,
-          hoursSpent: alreadyDone ? task.estimatedHours : null,
-        });
-      });
     }
-  }
 
-  if (taskRecords.length > 0) {
-    await prisma.roadmapTask.createMany({ data: taskRecords });
-  }
+    if (taskRecords.length > 0) {
+      await tx.roadmapTask.createMany({ data: taskRecords });
+    }
 
-  return prisma.roadmap.findUnique({
-    where: { id: created.id },
-    include: {
-      role: true,
-      tasks: {
-        include: { skill: true },
-        orderBy: [{ weekNumber: "asc" }, { orderIndex: "asc" }],
+    return tx.roadmap.findUnique({
+      where: { id: created.id },
+      include: {
+        role: true,
+        tasks: {
+          include: { skill: true },
+          orderBy: [{ weekNumber: "asc" }, { orderIndex: "asc" }],
+        },
       },
-    },
+    });
   });
 }
 

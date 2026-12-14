@@ -150,4 +150,93 @@ describe("roadmap budgeting, repair, reality check & adaptation", () => {
     expect(ahead.shouldAdapt).toBe(true);
     expect(ahead.mode).toBe("ahead");
   });
+
+  it("matches weeks by weekNumber instead of array index and keeps final build/review task on overflow", () => {
+    const outOfOrderWithOverflow: GeneratedRoadmapSpec = {
+      title: "Gapped Week Plan",
+      summary: "Test",
+      totalHours: 40,
+      phases: [
+        {
+          name: "Foundations",
+          weekStart: 1,
+          weekEnd: 3,
+          goal: "Learn & Build",
+          weeks: [
+            {
+              weekNumber: 1,
+              focus: "Week 1 Overpacked",
+              hoursBudget: 2,
+              milestone: "Build mini CLI",
+              tasks: [
+                {
+                  title: "Intro reading",
+                  description: "Read",
+                  type: "learn",
+                  estimatedHours: 2,
+                  skill: "Python",
+                  resources: [],
+                },
+                {
+                  title: "Syntax drills",
+                  description: "Practice",
+                  type: "practice",
+                  estimatedHours: 2,
+                  skill: "Python",
+                  resources: [],
+                },
+                {
+                  title: "Final capstone mini-build",
+                  description: "Ship CLI",
+                  type: "build",
+                  estimatedHours: 2,
+                  skill: "Python",
+                  resources: [],
+                },
+              ],
+            },
+            // Week 2 intentionally omitted by LLM; Week 3 returned directly
+            {
+              weekNumber: 3,
+              focus: "Week 3 Explicit Focus",
+              hoursBudget: 2,
+              milestone: "Review ML",
+              tasks: [
+                {
+                  title: "ML evaluation review",
+                  description: "Review",
+                  type: "review",
+                  estimatedHours: 2,
+                  skill: "Machine Learning Fundamentals",
+                  resources: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const repaired = validateAndRepairRoadmap({
+      roadmap: outOfOrderWithOverflow,
+      hoursPerWeek: 1, // Forces trimming tasks in Week 1 where 3 tasks x 0.5h = 1.5h > 1h
+      timelineWeeks: 3,
+      gaps: sampleGaps,
+    });
+
+    const weeks = repaired.phases.flatMap((p) => p.weeks);
+    expect(weeks).toHaveLength(3);
+
+    const w1 = weeks.find((w) => w.weekNumber === 1)!;
+    const w2 = weeks.find((w) => w.weekNumber === 2)!;
+    const w3 = weeks.find((w) => w.weekNumber === 3)!;
+
+    // Final build task in Week 1 MUST be preserved despite overflow trim
+    expect(w1.tasks.some((t) => t.title === "Final capstone mini-build")).toBe(true);
+    expect(w1.tasks.reduce((s, t) => s + t.estimatedHours, 0)).toBeLessThanOrEqual(1);
+
+    // Week 2 got a synthesized fallback week instead of shifting Week 3 into Week 2
+    expect(w2.focus).not.toBe("Week 3 Explicit Focus");
+    expect(w3.focus).toBe("Week 3 Explicit Focus");
+  });
 });

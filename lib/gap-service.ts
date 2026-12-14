@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   computeSkillGaps,
-  simulateProjectedReadiness,
+  simulateReadiness,
   type RoleSkillRequirement,
   type SkillCoverageInput,
 } from "@/lib/core/gaps";
@@ -77,14 +77,24 @@ export async function buildSimulatorAndComparison(params: {
   skillCoverage: SkillCoverageInput[];
   toRequirements: Awaited<ReturnType<typeof loadUserRoleGapInputs>>["toRequirements"];
   compareRoleId?: string | null;
+  profile?: Awaited<ReturnType<typeof loadUserRoleGapInputs>>["profile"];
 }) {
-  const { userId, targetRole, roles, skillCoverage, toRequirements, compareRoleId } = params;
+  const {
+    userId,
+    targetRole,
+    roles,
+    skillCoverage,
+    toRequirements,
+    compareRoleId,
+    profile,
+  } = params;
 
   const activeRoadmap = await prisma.roadmap.findFirst({
     where: { userId, active: true },
     include: { tasks: { include: { skill: true } } },
   });
 
+  const targetRequirements = toRequirements(targetRole);
   const plannedHoursBySkillSlug: Record<string, number> = {};
   if (activeRoadmap) {
     for (const t of activeRoadmap.tasks) {
@@ -95,28 +105,41 @@ export async function buildSimulatorAndComparison(params: {
     }
   } else {
     // Hypothetical simulation using computed gap hours if no roadmap exists yet
-    const gapSum = computeSkillGaps(toRequirements(targetRole), skillCoverage);
+    const gapSum = computeSkillGaps(targetRequirements, skillCoverage);
     for (const g of gapSum.gaps) {
       plannedHoursBySkillSlug[g.skillSlug] = g.estimatedHours;
     }
   }
 
-  const simulation = simulateProjectedReadiness({
-    requirements: toRequirements(targetRole),
+  const simResult = simulateReadiness({
+    requirements: targetRequirements,
     userSkills: skillCoverage,
     plannedHoursBySkillSlug,
   });
+
+  const simulation = {
+    currentReadiness: simResult.currentReadiness,
+    projectedReadiness: simResult.projectedReadiness,
+    delta: simResult.delta,
+  };
 
   const compareRole =
     roles.find((r) => r.id === compareRoleId || r.slug === compareRoleId) ??
     roles.find((r) => r.id !== targetRole.id) ??
     targetRole;
 
-  const targetSummary = computeSkillGaps(toRequirements(targetRole), skillCoverage);
+  const targetSummary = computeSkillGaps(targetRequirements, skillCoverage);
   const compareSummary = computeSkillGaps(toRequirements(compareRole), skillCoverage);
 
   return {
     simulation,
+    simulatorInputs: {
+      requirements: targetRequirements,
+      userSkills: skillCoverage,
+      plannedHoursBySkillSlug,
+      hoursPerWeek: activeRoadmap?.hoursPerWeek ?? profile?.hoursPerWeek ?? 10,
+      timelineWeeks: activeRoadmap?.weeks ?? profile?.timelineWeeks ?? 12,
+    },
     comparison: {
       primary: {
         roleId: targetRole.id,
